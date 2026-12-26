@@ -1,0 +1,497 @@
+<!-- ... existing code ... -->
+  <!-- Tone.js para aviso sonoro suave do Pomodoro -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+  <!-- Supabase JS v2 para sincronização do banco de dados na nuvem -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+<!-- ... existing code ... -->
+          <p id="settingsUserIdWrap" class="hidden text-[10px] text-slate-400 break-all pt-1">
+            ID da conta: <span id="settingsUserId" class="font-mono text-slate-600"></span>
+          </p>
+        </div>
+
+        <!-- Configuração do Banco de Dados Supabase -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="block text-xs font-extrabold text-emerald-950">Banco de Dados Supabase</span>
+              <span class="block text-[11px] text-emerald-800/80">Sincronize celular e computador na nuvem</span>
+            </div>
+            <button
+              type="button"
+              onclick="copySupabaseSql()"
+              class="shrink-0 bg-white border border-emerald-300 hover:bg-emerald-100 active:scale-95 text-emerald-900 font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition"
+            >
+              Copiar SQL
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div>
+              <label for="sbUrlInput" class="block text-[11px] font-bold text-slate-600 mb-0.5">Project URL</label>
+              <input
+                id="sbUrlInput"
+                type="url"
+                placeholder="https://seu-projeto.supabase.co"
+                class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label for="sbKeyInput" class="block text-[11px] font-bold text-slate-600 mb-0.5">Anon / Publishable Key</label>
+              <input
+                id="sbKeyInput"
+                type="password"
+                placeholder="eyJhbGciOi... ou sb_publishable_..."
+                class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+            <div>
+              <label for="sbProfileInput" class="block text-[11px] font-bold text-slate-600 mb-0.5">Código do seu perfil (use o mesmo no PC e celular)</label>
+              <input
+                id="sbProfileInput"
+                type="text"
+                placeholder="ex.: estudos-2027-meu-codigo"
+                class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button
+              type="button"
+              onclick="connectSupabaseFromUI()"
+              class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-sm transition"
+            >
+              Conectar / Sincronizar
+            </button>
+            <button
+              type="button"
+              id="btnDisconnectSupabase"
+              onclick="disconnectSupabase()"
+              class="bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-600 font-bold text-xs py-2.5 px-3 rounded-xl transition"
+            >
+              Desconectar
+            </button>
+          </div>
+        </div>
+
+        <!-- Cópia de Segurança Portátil -->
+<!-- ... existing code ... -->
+    // =========================================================================
+    // DADOS ESTRUTURAIS DO CICLO DE ESTUDOS 2027
+    // =========================================================================
+    const LOCAL_STORAGE_KEY = 'estudos_2027_mobile_data_v1';
+    const SUPABASE_CONFIG_STORAGE_KEY = 'estudos_2027_supabase_cfg_v1';
+
+    // OPCIONAL: você pode colar suas chaves do Supabase aqui antes de subir no GitHub Pages
+    // (ou preencher direto dentro do app tocando no ícone de engrenagem ⚙️)
+    const DEFAULT_SUPABASE_URL = '';
+    const DEFAULT_SUPABASE_ANON_KEY = '';
+    const DEFAULT_SUPABASE_PROFILE_KEY = 'estudos-2027-principal';
+
+    const SUPABASE_TABLE_NAME = 'estudos_2027_sync';
+    const SUPABASE_SETUP_SQL = `create table if not exists public.estudos_2027_sync (
+  sync_key text primary key,
+  payload jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.estudos_2027_sync enable row level security;
+
+drop policy if exists "acesso_por_chave" on public.estudos_2027_sync;
+create policy "acesso_por_chave"
+  on public.estudos_2027_sync
+  for all
+  using (true)
+  with check (true);`;
+
+    const CYCLE_DATA = {
+<!-- ... existing code ... -->
+    let unsubState = null;
+    let unsubTopics = null;
+    let unsubSimulados = null;
+
+    // Variáveis de Persistência no Supabase
+    let supabaseClient = null;
+    let supabaseConfig = null;
+    let supabaseSaveTimeout = null;
+    let lastModifiedAt = 0;
+
+    // =========================================================================
+    // UTILITÁRIOS DE INTERFACE
+    // =========================================================================
+<!-- ... existing code ... -->
+    function setSyncStatus(mode, label) {
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncText');
+      const badge = document.getElementById('settingsSyncBadge');
+      const desc = document.getElementById('settingsSyncDesc');
+
+      if (mode === 'supabase') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = label || 'Supabase';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        badge.textContent = 'Conectado ao Supabase';
+        desc.textContent = 'Seus dados estão sendo salvos automaticamente no seu banco Supabase e na memória do celular.';
+      } else if (mode === 'synced') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = label || 'Nuvem';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        badge.textContent = 'Ativo na nuvem';
+        desc.textContent = 'Suas marcações estão sincronizadas automaticamente na nuvem.';
+      } else if (mode === 'local') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = label || 'No celular';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        badge.textContent = 'Salvo no celular';
+        desc.textContent = 'Tudo que você marcar fica gravado automaticamente na memória deste celular. Conecte ao Supabase abaixo para sincronizar na nuvem.';
+      } else if (mode === 'saving') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+        text.textContent = label || 'Salvando...';
+      } else if (mode === 'session') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300';
+        text.textContent = label || 'Temporário';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        badge.textContent = 'Modo Temporário';
+        desc.textContent = 'O navegador atual bloqueou o salvamento local. Conecte ao Supabase abaixo ou hospede no GitHub Pages.';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        text.textContent = label || 'Erro';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        badge.textContent = 'Erro de conexão';
+        desc.textContent = 'Verifique a URL, a chave Anon e se a tabela estudos_2027_sync foi criada no SQL Editor do Supabase.';
+      }
+    }
+<!-- ... existing code ... -->
+    // =========================================================================
+    // PERSISTÊNCIA HÍBRIDA: SUPABASE + MEMÓRIA DO CELULAR (OFFLINE/PWA)
+    // =========================================================================
+    function isLocalStorageAvailable() {
+      try {
+        const testKey = '__estudos_2027_test__';
+        window.localStorage.setItem(testKey, '1');
+        window.localStorage.removeItem(testKey);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function saveToLocalDevice(markAsEdited = false) {
+      if (markAsEdited) {
+        lastModifiedAt = Date.now();
+      }
+      if (!isLocalStorageAvailable()) return false;
+      try {
+        const payload = {
+          appState,
+          topicsList,
+          simuladosList,
+          updatedAt: lastModifiedAt
+        };
+        window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+        if (storageMode === 'local') {
+          setSyncStatus('local', 'No celular');
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadFromLocalDevice() {
+      if (!isLocalStorageAvailable()) return false;
+      try {
+        const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed.appState && typeof parsed.appState === 'object') {
+          appState = { ...appState, ...parsed.appState };
+        }
+        if (Array.isArray(parsed.topicsList) && parsed.topicsList.length > 0) {
+          topicsList = parsed.topicsList;
+        }
+        if (Array.isArray(parsed.simuladosList)) {
+          simuladosList = parsed.simuladosList;
+        }
+        lastModifiedAt = Number(parsed.updatedAt) || 0;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadSupabaseConfig() {
+      let saved = null;
+      if (isLocalStorageAvailable()) {
+        try {
+          const raw = window.localStorage.getItem(SUPABASE_CONFIG_STORAGE_KEY);
+          if (raw) saved = JSON.parse(raw);
+        } catch (e) {}
+      }
+
+      const url = (saved?.url || DEFAULT_SUPABASE_URL || '').trim();
+      const key = (saved?.key || DEFAULT_SUPABASE_ANON_KEY || '').trim();
+      const profileKey = (saved?.profileKey || DEFAULT_SUPABASE_PROFILE_KEY || 'estudos-2027-principal').trim();
+
+      if (url && key) {
+        return { url, key, profileKey };
+      }
+      return null;
+    }
+
+    function fillSupabaseInputs() {
+      const cfg = loadSupabaseConfig();
+      const urlEl = document.getElementById('sbUrlInput');
+      const keyEl = document.getElementById('sbKeyInput');
+      const profEl = document.getElementById('sbProfileInput');
+      if (urlEl) urlEl.value = cfg?.url || DEFAULT_SUPABASE_URL || '';
+      if (keyEl) keyEl.value = cfg?.key || DEFAULT_SUPABASE_ANON_KEY || '';
+      if (profEl) profEl.value = cfg?.profileKey || DEFAULT_SUPABASE_PROFILE_KEY || 'estudos-2027-principal';
+    }
+
+    async function initSupabaseClient(showFeedback = false) {
+      const cfg = loadSupabaseConfig();
+      if (!cfg) return false;
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        if (showFeedback) showToast('Biblioteca do Supabase indisponível (verifique a internet).');
+        return false;
+      }
+
+      try {
+        setSyncStatus('saving', 'Conectando...');
+        supabaseConfig = cfg;
+        supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+
+        // Busca registro existente na nuvem para este perfil
+        const { data, error } = await supabaseClient
+          .from(SUPABASE_TABLE_NAME)
+          .select('payload, updated_at')
+          .eq('sync_key', cfg.profileKey)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data && data.payload) {
+          const remote = data.payload;
+          const remoteTs = Number(remote.updatedAt) || new Date(data.updated_at).getTime() || 0;
+
+          if (remoteTs >= lastModifiedAt) {
+            // A nuvem está mais atualizada (ou este aparelho acabou de ser conectado)
+            if (remote.appState) appState = { ...appState, ...remote.appState };
+            if (Array.isArray(remote.topicsList) && remote.topicsList.length > 0) topicsList = remote.topicsList;
+            if (Array.isArray(remote.simuladosList)) simuladosList = remote.simuladosList;
+            lastModifiedAt = remoteTs;
+            saveToLocalDevice(false);
+            renderAllViews();
+          } else {
+            // O aparelho local tem alterações mais recentes -> envia para o Supabase
+            await pushToSupabase(true);
+          }
+        } else {
+          // Primeiro envio para o Supabase
+          await pushToSupabase(true);
+        }
+
+        storageMode = 'supabase';
+        setSyncStatus('supabase', 'Supabase');
+        if (showFeedback) showToast('Conectado e sincronizado com o Supabase!');
+        return true;
+      } catch (err) {
+        console.error('Erro ao conectar no Supabase:', err);
+        supabaseClient = null;
+        setSyncStatus('error', 'Erro DB');
+        if (showFeedback) showToast('Erro ao conectar: confira URL, chave e se rodou o SQL no Supabase.');
+        return false;
+      }
+    }
+
+    async function pushToSupabase(immediate = false) {
+      if (!supabaseClient || !supabaseConfig) return;
+
+      const executeUpsert = async () => {
+        try {
+          setSyncStatus('saving', 'Salvando...');
+          const nowTs = Date.now();
+          lastModifiedAt = nowTs;
+          saveToLocalDevice(false);
+
+          const { error } = await supabaseClient
+            .from(SUPABASE_TABLE_NAME)
+            .upsert(
+              {
+                sync_key: supabaseConfig.profileKey,
+                payload: {
+                  appState,
+                  topicsList,
+                  simuladosList,
+                  updatedAt: nowTs
+                },
+                updated_at: new Date(nowTs).toISOString()
+              },
+              { onConflict: 'sync_key' }
+            );
+
+          if (error) throw error;
+          setSyncStatus('supabase', 'Supabase');
+        } catch (err) {
+          console.error('Erro ao gravar no Supabase:', err);
+          setSyncStatus('error', 'Erro DB');
+        }
+      };
+
+      if (supabaseSaveTimeout) clearTimeout(supabaseSaveTimeout);
+      if (immediate) {
+        await executeUpsert();
+      } else {
+        supabaseSaveTimeout = setTimeout(executeUpsert, 350);
+      }
+    }
+
+    async function connectSupabaseFromUI() {
+      const url = (document.getElementById('sbUrlInput')?.value || '').trim();
+      const key = (document.getElementById('sbKeyInput')?.value || '').trim();
+      const profileKey = (document.getElementById('sbProfileInput')?.value || '').trim() || 'estudos-2027-principal';
+
+      if (!url || !key) {
+        showToast('Preencha a Project URL e a Anon Key do Supabase.');
+        return;
+      }
+
+      if (isLocalStorageAvailable()) {
+        window.localStorage.setItem(SUPABASE_CONFIG_STORAGE_KEY, JSON.stringify({ url, key, profileKey }));
+      }
+
+      const ok = await initSupabaseClient(true);
+      if (ok) {
+        closeSheet('settingsSheet');
+      }
+    }
+
+    function disconnectSupabase() {
+      supabaseClient = null;
+      supabaseConfig = null;
+      if (isLocalStorageAvailable()) {
+        window.localStorage.removeItem(SUPABASE_CONFIG_STORAGE_KEY);
+      }
+      storageMode = isLocalStorageAvailable() ? 'local' : 'session';
+      setSyncStatus(storageMode, storageMode === 'local' ? 'No celular' : 'Temporário');
+      fillSupabaseInputs();
+      showToast('Desconectado do Supabase. Dados mantidos no celular.');
+    }
+
+    function copySupabaseSql() {
+      if (copyTextFallback(SUPABASE_SETUP_SQL)) {
+        showToast('SQL copiado! Cole no SQL Editor do Supabase e clique em Run.');
+      } else {
+        showToast('Não foi possível copiar o SQL.');
+      }
+    }
+
+    async function initStorage() {
+      // 1) Carrega dados salvos no aparelho para resposta instantânea
+      const localOk = isLocalStorageAvailable();
+      if (localOk) {
+        loadFromLocalDevice();
+        renderAllViews();
+      }
+
+      // 2) Se o usuário configurou Supabase, conecta e sincroniza
+      const hasSbCfg = Boolean(loadSupabaseConfig());
+      if (hasSbCfg) {
+        const connected = await initSupabaseClient(false);
+        if (connected) return;
+      }
+
+      // 3) Se existir configuração de nuvem do ambiente Preview, ativa sincronização
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+<!-- ... existing code ... -->
+      // 4) Modo Celular / Aplicativo Instalado (salva automaticamente no dispositivo)
+      if (localOk) {
+        storageMode = 'local';
+        saveToLocalDevice(false);
+        setSyncStatus('local', 'No celular');
+      } else {
+        storageMode = 'session';
+        setSyncStatus('session', 'Temporário');
+      }
+    }
+<!-- ... existing code ... -->
+    async function persistMainState() {
+      saveToLocalDevice(true);
+      if (supabaseClient) {
+        pushToSupabase(false);
+        return;
+      }
+      if (!currentUser || !db || !fsApi) return;
+<!-- ... existing code ... -->
+    async function updateTopicStage(topicId, newStage) {
+      const idx = topicsList.findIndex(t => t.id === topicId);
+      if (idx !== -1) {
+        topicsList[idx].stage = newStage;
+      }
+      renderTopicsSummary();
+      renderTopicsList();
+      saveToLocalDevice(true);
+
+      if (supabaseClient) {
+        pushToSupabase(false);
+        return;
+      }
+
+      if (currentUser && db && fsApi && !topicId.startsWith('local_')) {
+<!-- ... existing code ... -->
+      } else {
+        topicsList.push({
+          id: `local_topic_${Date.now()}`,
+          exam,
+          discipline,
+          title,
+          stage,
+          order: topicsList.length + 1
+        });
+        saveToLocalDevice(true);
+        if (supabaseClient) pushToSupabase(false);
+        renderTopicsSummary();
+        renderTopicsList();
+        showToast(supabaseClient ? 'Assunto salvo no Supabase!' : 'Assunto salvo no celular!');
+      }
+    }
+
+    function confirmDeleteTopic(topicId) {
+      openConfirm('Remover assunto', 'Deseja excluir este assunto da sua lista do edital?', async () => {
+        topicsList = topicsList.filter(t => t.id !== topicId);
+        saveToLocalDevice(true);
+        if (supabaseClient) pushToSupabase(false);
+        renderTopicsSummary();
+        renderTopicsList();
+<!-- ... existing code ... -->
+      } else {
+        simuladosList.push({ id: `local_sim_${Date.now()}`, ...record });
+        simuladosList.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        saveToLocalDevice(true);
+        if (supabaseClient) pushToSupabase(false);
+        renderSimuladosView();
+        showToast(supabaseClient ? 'Simulado salvo no Supabase!' : 'Simulado salvo no celular!');
+      }
+    }
+
+    function confirmDeleteSimulado(simId) {
+      openConfirm('Excluir simulado', 'Deseja apagar este simulado do seu histórico?', async () => {
+        simuladosList = simuladosList.filter(s => s.id !== simId);
+        saveToLocalDevice(true);
+        if (supabaseClient) pushToSupabase(false);
+        renderSimuladosView();
+<!-- ... existing code ... -->
+    function openSettingsSheet() {
+      fillSupabaseInputs();
+      openSheet('settingsSheet');
+    }
+<!-- ... existing code ... -->
+          saveToLocalDevice(true);
+          renderAllViews();
+          await persistMainState();
+          if (supabaseClient) await pushToSupabase(true);
+<!-- ... existing code ... -->
