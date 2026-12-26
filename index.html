@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Estudos 2027 — App Mobile (Liberato, BB, INSS &amp; Câmara POA)</title>
 
-  <!-- Metadados de Aplicativo Mobile (PWA / Tela Cheia em Android e iOS) -->
+  <!-- Metadados PWA oficiais para sugestão nativa do Chrome (Android) e Safari (iOS) -->
   <meta name="theme-color" content="#0b323d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,7 +13,11 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description" content="Ciclo de estudos flexível, Pomodoro 45 min, domínio de conteúdo e simulados com sincronização Supabase." />
 
-  <!-- Ícone SVG inline -->
+  <!-- Manifesto PWA real (necessário para o Chrome exibir a sugestão nativa de instalar app) -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- Ícone SVG inline de fallback para aba do navegador -->
   <link
     rel="icon"
     type="image/svg+xml"
@@ -90,16 +94,15 @@
       style="padding-top: max(0.75rem, env(safe-area-inset-top));"
     >
       <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-400/20 border border-emerald-300/30 text-emerald-300 font-extrabold text-xs">
-              27
-            </span>
-            <h1 class="text-base font-extrabold tracking-tight truncate">Estudos 2027</h1>
+        <!-- Identidade do App -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-extrabold text-sm text-emerald-300 shrink-0 shadow-xs">
+            27
           </div>
-          <p id="headerSubtitle" class="text-[11px] text-brand-100/90 truncate mt-0.5">
-            Meta Fase 1: Liberato (Legalle) • Março/2027
-          </p>
+          <div class="min-w-0">
+            <h1 class="text-sm font-extrabold tracking-tight leading-tight truncate">Estudos 2027</h1>
+            <p class="text-[11px] text-brand-100/85 truncate">Liberato • BB • INSS • POA</p>
+          </div>
         </div>
 
         <!-- Status de Sincronização + Configurações -->
@@ -117,7 +120,7 @@
           <button
             type="button"
             onclick="openSettingsSheet()"
-            aria-label="Abrir configurações e Supabase"
+            aria-label="Abrir configurações, PWA e Supabase"
             class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition border border-white/15 flex items-center justify-center"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -371,7 +374,7 @@
             </div>
           </div>
 
-          <!-- Disciplina em foco + dia de registro -->
+          <!-- Disciplina em foco -->
           <div class="grid grid-cols-1 gap-2">
             <div>
               <label for="pomoActiveSubject" class="block text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1">
@@ -673,14 +676,14 @@
     </nav>
 
     <!-- =================================================================== -->
-    <!-- BOTTOM SHEET: CONFIGURAÇÕES, SUPABASE & BACKUP                      -->
+    <!-- BOTTOM SHEET: CONFIGURAÇÕES, SUPABASE, PWA NATIVO & BACKUP          -->
     <!-- =================================================================== -->
     <div id="settingsSheet" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-end justify-center">
       <div class="w-full max-w-md bg-white rounded-t-3xl max-h-[90vh] overflow-y-auto p-5 space-y-4 sheet-anim shadow-2xl">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-base font-extrabold text-slate-900">Banco de Dados &amp; App</h3>
-            <p class="text-[11px] text-slate-500">Supabase, memória local e backup</p>
+            <p class="text-[11px] text-slate-500">Supabase, sugestão nativa do Chrome e backup</p>
           </div>
           <button
             type="button"
@@ -695,25 +698,63 @@
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-slate-800">Status do Salvamento</span>
-            <span id="settingsSyncBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-              Salvo no celular
+            <span id="settingsSyncBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              Verificando...
             </span>
           </div>
-          <p id="settingsSyncDesc" class="text-[11px] text-slate-600 leading-relaxed">
-            Tudo que você marcar fica gravado automaticamente neste celular. Conecte ao Supabase abaixo para sincronizar na nuvem.
+          <p id="settingsSyncDesc" class="text-[11px] text-slate-500 leading-relaxed">
+            Verificando conexão com o armazenamento local e banco Supabase.
           </p>
         </div>
 
-        <!-- Botão de Instalação PWA (aparece se navegador suportar) -->
-        <div id="nativeInstallCard" class="hidden bg-brand-50 border border-brand-200 rounded-2xl p-3.5 space-y-2">
-          <p class="text-xs font-bold text-brand-900">Instalar como App na Tela Inicial</p>
+        <!-- Sugestão Automática do Chrome (PWA WebAPK no GitHub Pages) -->
+        <div class="bg-brand-50 border border-brand-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-brand-900">Sugestão Automática do Chrome</span>
+            <span id="pwaStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              Verificando...
+            </span>
+          </div>
+          <p id="pwaStatusMsg" class="text-[11px] text-brand-900/80 leading-relaxed">
+            Para o próprio Google Chrome oferecer "Instalar aplicativo" automaticamente no GitHub Pages, baixe os 4 arquivos abaixo e suba junto com o <strong>index.html</strong> na raiz do repositório:
+          </p>
           <button
             type="button"
-            onclick="triggerNativeInstall()"
-            class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs py-2.5 rounded-xl transition active:scale-95"
+            onclick="downloadPwaZipBundle()"
+            class="w-full bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl shadow-sm transition"
           >
-            Instalar App Estudos 2027
+            Baixar Pacote .ZIP (os 4 arquivos PWA)
           </button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onclick="downloadManifestJson()"
+              class="bg-white border border-brand-200 hover:bg-brand-100/60 active:scale-95 text-brand-900 font-bold text-[11px] py-2 px-2 rounded-xl transition"
+            >
+              1. manifest.json
+            </button>
+            <button
+              type="button"
+              onclick="downloadServiceWorkerJs()"
+              class="bg-white border border-brand-200 hover:bg-brand-100/60 active:scale-95 text-brand-900 font-bold text-[11px] py-2 px-2 rounded-xl transition"
+            >
+              2. sw.js
+            </button>
+            <button
+              type="button"
+              onclick="downloadAppIconPng(192)"
+              class="bg-white border border-brand-200 hover:bg-brand-100/60 active:scale-95 text-brand-900 font-bold text-[11px] py-2 px-2 rounded-xl transition"
+            >
+              3. icon-192.png
+            </button>
+            <button
+              type="button"
+              onclick="downloadAppIconPng(512)"
+              class="bg-white border border-brand-200 hover:bg-brand-100/60 active:scale-95 text-brand-900 font-bold text-[11px] py-2 px-2 rounded-xl transition"
+            >
+              4. icon-512.png
+            </button>
+          </div>
         </div>
 
         <!-- Configuração do Banco de Dados Supabase -->
@@ -855,19 +896,26 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- BOTTOM SHEET: NOVO ASSUNTO DO EDITAL                                -->
+    <!-- BOTTOM SHEET: ADICIONAR ASSUNTO NO EDITAL                           -->
     <!-- =================================================================== -->
     <div id="newTopicSheet" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-end justify-center">
       <div class="w-full max-w-md bg-white rounded-t-3xl p-5 space-y-3.5 sheet-anim shadow-2xl">
         <div class="flex items-center justify-between">
-          <h3 class="text-base font-extrabold text-slate-900">Novo Assunto do Edital</h3>
-          <button type="button" onclick="closeNewTopicSheet()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>
+          <h3 class="text-base font-extrabold text-slate-900">Novo Assunto no Edital</h3>
+          <button
+            type="button"
+            onclick="closeNewTopicSheet()"
+            class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-lg flex items-center justify-center"
+          >
+            &times;
+          </button>
         </div>
+
         <div class="space-y-2.5">
           <div>
             <label for="newTopicExam" class="block text-[11px] font-bold text-slate-600 mb-1">Concurso / Grupo</label>
             <select id="newTopicExam" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800">
-              <option value="Liberato">Fundação Liberato (Até Março)</option>
+              <option value="Liberato">Liberato (até Março/2027)</option>
               <option value="Base Comum">Base Comum (Todos)</option>
               <option value="BB">Banco do Brasil</option>
               <option value="INSS">INSS</option>
@@ -876,37 +924,49 @@
           </div>
           <div>
             <label for="newTopicSubject" class="block text-[11px] font-bold text-slate-600 mb-1">Disciplina</label>
-            <input id="newTopicSubject" type="text" placeholder="Ex.: Específicos do Cargo / Português" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800" />
+            <input id="newTopicSubject" type="text" placeholder="Ex.: Específicos do Cargo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800" />
           </div>
           <div>
             <label for="newTopicTitle" class="block text-[11px] font-bold text-slate-600 mb-1">Tópico / Assunto</label>
-            <input id="newTopicTitle" type="text" placeholder="Ex.: Concordância verbal e nominal" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800" />
+            <input id="newTopicTitle" type="text" placeholder="Ex.: Redação Oficial / Normas Técnicas" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800" />
           </div>
           <div>
             <label for="newTopicStatus" class="block text-[11px] font-bold text-slate-600 mb-1">Fase Atual</label>
             <select id="newTopicStatus" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800">
-              <option value="nao_iniciado">Não Iniciado</option>
-              <option value="leitura">Leitura Inicial</option>
+              <option value="nao_iniciado">Não iniciado</option>
+              <option value="leitura">Leitura inicial</option>
               <option value="aprofundamento">Aprofundamento</option>
-              <option value="dominado">Assunto Dominado</option>
+              <option value="dominado">Assunto dominado</option>
             </select>
           </div>
         </div>
-        <button type="button" onclick="addNewTopic()" class="w-full bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-extrabold text-xs py-3 rounded-2xl">
+
+        <button
+          type="button"
+          onclick="addNewTopic()"
+          class="w-full bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-extrabold text-xs py-3 rounded-2xl transition"
+        >
           Salvar Assunto
         </button>
       </div>
     </div>
 
     <!-- =================================================================== -->
-    <!-- BOTTOM SHEET: NOVO SIMULADO                                         -->
+    <!-- BOTTOM SHEET: REGISTRAR NOVO SIMULADO                               -->
     <!-- =================================================================== -->
     <div id="newSimuladoSheet" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-end justify-center">
       <div class="w-full max-w-md bg-white rounded-t-3xl max-h-[90vh] overflow-y-auto p-5 space-y-3.5 sheet-anim shadow-2xl">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-extrabold text-slate-900">Registrar Simulado</h3>
-          <button type="button" onclick="closeNewSimuladoSheet()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>
+          <button
+            type="button"
+            onclick="closeNewSimuladoSheet()"
+            class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-lg flex items-center justify-center"
+          >
+            &times;
+          </button>
         </div>
+
         <div class="space-y-2.5">
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -924,30 +984,38 @@
               </select>
             </div>
           </div>
+
           <div>
-            <label for="simTitle" class="block text-[11px] font-bold text-slate-600 mb-1">Nome / Descrição</label>
+            <label for="simTitle" class="block text-[11px] font-bold text-slate-600 mb-1">Nome / Prova</label>
             <input id="simTitle" type="text" placeholder="Ex.: Simulado 01 — Prova Anterior Legalle" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800" />
           </div>
+
           <div class="grid grid-cols-3 gap-2">
             <div>
               <label for="simTotal" class="block text-[11px] font-bold text-slate-600 mb-1">Questões</label>
-              <input id="simTotal" type="number" min="1" placeholder="40" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800" />
+              <input id="simTotal" type="number" min="1" inputmode="numeric" placeholder="40" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-center text-slate-800" />
             </div>
             <div>
               <label for="simHits" class="block text-[11px] font-bold text-slate-600 mb-1">Acertos</label>
-              <input id="simHits" type="number" min="0" placeholder="32" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800" />
+              <input id="simHits" type="number" min="0" inputmode="numeric" placeholder="32" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-center text-slate-800" />
             </div>
             <div>
               <label for="simDuration" class="block text-[11px] font-bold text-slate-600 mb-1">Tempo</label>
-              <input id="simDuration" type="text" placeholder="2h 15m" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800" />
+              <input id="simDuration" type="text" placeholder="2h30" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-center text-slate-800" />
             </div>
           </div>
+
           <div>
             <label for="simNotes" class="block text-[11px] font-bold text-slate-600 mb-1">Caderno de Erros / Observações</label>
-            <textarea id="simNotes" rows="3" placeholder="Ex.: Revisar crase, regra de três composta e prazos da LC 10.098/94." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800"></textarea>
+            <textarea id="simNotes" rows="2" placeholder="Ex.: Revisar crase e estatuto do servidor..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800"></textarea>
           </div>
         </div>
-        <button type="button" onclick="addNewSimulado()" class="w-full bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-extrabold text-xs py-3 rounded-2xl">
+
+        <button
+          type="button"
+          onclick="addNewSimulado()"
+          class="w-full bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-extrabold text-xs py-3 rounded-2xl transition"
+        >
           Salvar Simulado
         </button>
       </div>
@@ -978,7 +1046,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LÓGICA COMPLETA DO APLICATIVO MOBILE + SUPABASE                       -->
+  <!-- LÓGICA COMPLETA DO APLICATIVO MOBILE + PWA + SUPABASE                 -->
   <!-- ===================================================================== -->
   <script>
     'use strict';
@@ -989,7 +1057,7 @@
     const LOCAL_STORAGE_KEY = 'estudos_2027_mobile_data_v2';
     const SUPABASE_CONFIG_STORAGE_KEY = 'estudos_2027_supabase_cfg_v1';
 
-    // OPCIONAL: você pode colar suas chaves do Supabase aqui ou preencher dentro da engrenagem ⚙️ no app
+    // OPCIONAL: deixe vazio para preencher direto na engrenagem ⚙️ no celular
     const DEFAULT_SUPABASE_URL = '';
     const DEFAULT_SUPABASE_ANON_KEY = '';
     const DEFAULT_SUPABASE_PROFILE_KEY = 'estudos-2027-principal';
@@ -1001,12 +1069,16 @@
   updated_at timestamptz not null default now()
 );
 
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.estudos_2027_sync to anon, authenticated;
+
 alter table public.estudos_2027_sync enable row level security;
 
 drop policy if exists "acesso_por_chave" on public.estudos_2027_sync;
 create policy "acesso_por_chave"
   on public.estudos_2027_sync
   for all
+  to anon, authenticated
   using (true)
   with check (true);`;
 
@@ -1174,7 +1246,6 @@ create policy "acesso_por_chave"
     const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
     const DEFAULT_TOPICS = [
-      // Base Comum
       { id: 't_01', exam: 'Base Comum', subject: 'Português', title: 'Interpretação e Compreensão de Textos', status: 'nao_iniciado' },
       { id: 't_02', exam: 'Base Comum', subject: 'Português', title: 'Ortografia, Acentuação e Classes de Palavras', status: 'nao_iniciado' },
       { id: 't_03', exam: 'Base Comum', subject: 'Português', title: 'Sintaxe, Pontuação e Crase', status: 'nao_iniciado' },
@@ -1185,22 +1256,18 @@ create policy "acesso_por_chave"
       { id: 't_08', exam: 'Base Comum', subject: 'Informática', title: 'Internet, Navegadores e Segurança da Informação', status: 'nao_iniciado' },
       { id: 't_09', exam: 'Base Comum', subject: 'Dir. Constitucional', title: 'Direitos e Garantias Fundamentais (Art. 5º CF/88)', status: 'nao_iniciado' },
       { id: 't_10', exam: 'Base Comum', subject: 'Dir. Administrativo', title: 'Princípios da Administração Pública (Art. 37 CF/88)', status: 'nao_iniciado' },
-      // Fundação Liberato (Até Março/2027)
       { id: 't_11', exam: 'Liberato', subject: 'Legislação RS', title: 'Estatuto dos Servidores do RS (LC 10.098/94)', status: 'nao_iniciado' },
       { id: 't_12', exam: 'Liberato', subject: 'Legislação Liberato', title: 'Normas Institucionais e Regimento da Fundação Liberato', status: 'nao_iniciado' },
       { id: 't_13', exam: 'Liberato', subject: 'Específicos Liberato', title: 'Conhecimentos Específicos do Cargo — Módulo I', status: 'nao_iniciado' },
       { id: 't_14', exam: 'Liberato', subject: 'Específicos Liberato', title: 'Conhecimentos Específicos do Cargo — Módulo II', status: 'nao_iniciado' },
-      // INSS (Pós-Prova)
       { id: 't_15', exam: 'INSS', subject: 'Previdenciário', title: 'Seguridade Social, Princípios e Financiamento', status: 'nao_iniciado' },
       { id: 't_16', exam: 'INSS', subject: 'Previdenciário', title: 'RGPS: Segurados, Dependentes e Carência (Lei 8.213)', status: 'nao_iniciado' },
       { id: 't_17', exam: 'INSS', subject: 'Previdenciário', title: 'Benefícios Previdenciários e BPC/LOAS', status: 'nao_iniciado' },
       { id: 't_18', exam: 'INSS', subject: 'Ética & RJU', title: 'Decreto 1.171/94 e Lei 8.112/90', status: 'nao_iniciado' },
-      // Banco do Brasil (Pós-Prova)
       { id: 't_19', exam: 'BB', subject: 'Conh. Bancários', title: 'Sistema Financeiro Nacional (CMN, Bacen, CVM)', status: 'nao_iniciado' },
       { id: 't_20', exam: 'BB', subject: 'Conh. Bancários', title: 'Produtos, Serviços Bancários e Mercado de Capitais', status: 'nao_iniciado' },
       { id: 't_21', exam: 'BB', subject: 'Vendas & Negociação', title: 'Atendimento, Técnicas de Vendas e CDC Bancário', status: 'nao_iniciado' },
       { id: 't_22', exam: 'BB', subject: 'Mat. Financeira', title: 'Juros Simples, Compostos e Sistemas Price/SAC', status: 'nao_iniciado' },
-      // Câmara POA (Pós-Prova)
       { id: 't_23', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Lei Orgânica do Município de Porto Alegre', status: 'nao_iniciado' },
       { id: 't_24', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Regimento Interno da Câmara Municipal de POA', status: 'nao_iniciado' },
       { id: 't_25', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Estatuto dos Funcionários Públicos de POA (LC 133/85)', status: 'nao_iniciado' }
@@ -1213,11 +1280,11 @@ create policy "acesso_por_chave"
       activeTab: 'ciclo',
       cycleSubTab: 'fase1',
       cycleCurrentIdx: { fase1: 0, fase2: 0 },
-      cycleCompletions: {}, // { f1_01: 2, ... }
-      plannerMonth: 0, // 0 = Janeiro 2027 ... 11 = Dezembro 2027
+      cycleCompletions: {},
+      plannerMonth: 0,
       plannerSelectedDay: '2027-01-01',
       plannerOnlyFilled: false,
-      plannerDays: {}, // { '2027-01-01': { pomos: [true,false,false,false], subject: '', questions: '', hits: '' } }
+      plannerDays: {},
       activeSubject: 'Língua Portuguesa'
     };
 
@@ -1238,7 +1305,6 @@ create policy "acesso_por_chave"
     let timerEndTs = null;
     let soundEnabled = true;
     let wakeLockSentinel = null;
-    let deferredInstallPrompt = null;
 
     // Estado de Persistência Supabase
     let supabaseClient = null;
@@ -1275,7 +1341,7 @@ create policy "acesso_por_chave"
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.add('hidden');
-      }, 3000);
+      }, 3200);
     }
 
     function copyTextSafe(text, successMsg) {
@@ -1303,6 +1369,17 @@ create policy "acesso_por_chave"
       }
       showToast('Selecione e copie manualmente o texto.');
       return false;
+    }
+
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
     function openConfirmModal(title, message, onConfirm) {
@@ -1448,7 +1525,7 @@ create policy "acesso_por_chave"
         return 'A tabela estudos_2027_sync ainda não existe. Clique em "Copiar SQL", cole no SQL Editor do Supabase e clique em Run.';
       }
       if (code === '42501' || lower.includes('row-level security') || lower.includes('permission denied')) {
-        return 'Permissão bloqueada pelo RLS do Supabase. Execute novamente todo o SQL (incluindo a policy) no SQL Editor.';
+        return `Permissão bloqueada pelo Supabase (${rawMsg}). Execute todo o SQL atualizado (incluindo os comandos GRANT e a policy) no SQL Editor.`;
       }
       if (status === 401 || lower.includes('invalid api key') || lower.includes('jwt') || lower.includes('apikey')) {
         return 'Chave Anon / Publishable inválida. Copie a chave pública (Publishable key ou anon key) em Project Settings → API Keys no Supabase.';
@@ -1735,7 +1812,6 @@ create policy "acesso_por_chave"
             saveToLocalDevice(false);
             renderAllViews();
           } else if (lastModifiedAt > remoteTs) {
-            // Dados locais mais recentes: envia para a nuvem
             await pushToSupabase(false);
             return true;
           }
@@ -1750,7 +1826,6 @@ create policy "acesso_por_chave"
           if (showFeedback) showToast('Dados baixados da nuvem!');
           return true;
         } else {
-          // Registro ainda não existe na tabela: cria agora com os dados atuais
           const pushed = await pushToSupabase(false);
           if (pushed && showFeedback) {
             showToast('Perfil criado no Supabase e dados salvos!');
@@ -1895,7 +1970,6 @@ create policy "acesso_por_chave"
       const curIdx = (appState.cycleCurrentIdx[sub] || 0) % blocks.length;
       const currentBlock = blocks[curIdx];
 
-      // Calcula voltas completas (mínimo de conclusões entre todos os blocos da fase)
       const counts = blocks.map(b => Number(appState.cycleCompletions[b.id] || 0));
       const fullLaps = Math.min(...counts);
 
@@ -2378,12 +2452,10 @@ create policy "acesso_por_chave"
               <span id="pct-${key}" class="${pctClass}">${pctText}</span>
             </div>
 
-            <!-- 4 Checks de Pomodoro de 45 min -->
             <div class="grid grid-cols-4 gap-1.5">
               ${pomoBtns}
             </div>
 
-            <!-- Disciplina + Questões e Acertos -->
             <div class="grid grid-cols-12 gap-1.5">
               <input
                 type="text"
@@ -2435,7 +2507,6 @@ create policy "acesso_por_chave"
     const TOPIC_EXAMS = ['Todos', 'Base Comum', 'Liberato', 'BB', 'INSS', 'Câmara POA'];
 
     function renderTopicsView() {
-      // Filtros de concurso
       const filterWrap = document.getElementById('topicExamFilters');
       filterWrap.innerHTML = TOPIC_EXAMS.map(ex => {
         const active = activeTopicExamFilter === ex;
@@ -2454,7 +2525,6 @@ create policy "acesso_por_chave"
         `;
       }).join('');
 
-      // Contadores gerais
       const total = topicsList.length || 1;
       const cNao = topicsList.filter(t => t.status === 'nao_iniciado').length;
       const cLei = topicsList.filter(t => t.status === 'leitura').length;
@@ -2674,105 +2744,98 @@ create policy "acesso_por_chave"
         document.getElementById('simKpiBest').textContent = '—';
       }
 
-      renderSimuladosChart();
+      // Gráfico SVG responsivo com linha de meta 80%
+      const chartBox = document.getElementById('simChartContainer');
+      if (count === 0) {
+        chartBox.innerHTML = `<p class="text-[11px] text-slate-400 text-center px-4">Registre seu primeiro simulado tocando em <strong>+ Simulado</strong> para visualizar sua curva de evolução.</p>`;
+      } else {
+        const w = 320;
+        const h = 128;
+        const padL = 26;
+        const padR = 14;
+        const padT = 14;
+        const padB = 22;
+        const innerW = w - padL - padR;
+        const innerH = h - padT - padB;
+        const yForPct = p => padT + innerH - (Math.max(0, Math.min(100, p)) / 100) * innerH;
+
+        const pts = simuladosList.map((s, i) => {
+          const x = count === 1 ? padL + innerW / 2 : padL + (i / (count - 1)) * innerW;
+          const y = yForPct(s.pct);
+          return { x, y, pct: s.pct, label: s.date.slice(5).split('-').reverse().join('/') };
+        });
+
+        const polyPoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const metaY = yForPct(80).toFixed(1);
+
+        chartBox.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+            <line x1="${padL}" y1="${yForPct(100)}" x2="${w - padR}" y2="${yForPct(100)}" stroke="#e2e8f0" stroke-width="1" />
+            <line x1="${padL}" y1="${yForPct(50)}" x2="${w - padR}" y2="${yForPct(50)}" stroke="#e2e8f0" stroke-width="1" />
+            <line x1="${padL}" y1="${yForPct(0)}" x2="${w - padR}" y2="${yForPct(0)}" stroke="#cbd5e1" stroke-width="1" />
+            <line x1="${padL}" y1="${metaY}" x2="${w - padR}" y2="${metaY}" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3" />
+            <text x="${padL - 4}" y="${yForPct(100) + 3}" text-anchor="end" font-size="8" fill="#94a3b8">100</text>
+            <text x="${padL - 4}" y="${metaY}" text-anchor="end" font-size="8" font-weight="700" fill="#059669">80</text>
+            <text x="${padL - 4}" y="${yForPct(0) + 3}" text-anchor="end" font-size="8" fill="#94a3b8">0</text>
+            ${count > 1 ? `<polyline fill="none" stroke="#0f4c5c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />` : ''}
+            ${pts.map(p => `
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${p.pct >= 80 ? '#10b981' : '#0f4c5c'}" stroke="#ffffff" stroke-width="1.5" />
+              <text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">${p.pct}%</text>
+              <text x="${p.x.toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="8" fill="#64748b">${p.label}</text>
+            `).join('')}
+          </svg>
+        `;
+      }
 
       const listEl = document.getElementById('simuladosListContainer');
       if (count === 0) {
-        listEl.innerHTML = `
-          <div class="bg-white border border-dashed border-slate-300 rounded-3xl p-6 text-center space-y-2">
-            <p class="text-xs font-bold text-slate-700">Nenhum simulado registrado ainda</p>
-            <p class="text-[11px] text-slate-500">Toque em <strong>+ Simulado</strong> para registrar sua primeira prova da banca Legalle ou da base comum.</p>
-          </div>
-        `;
+        listEl.innerHTML = '';
         return;
       }
 
-      const reversed = [...simuladosList].reverse();
-      listEl.innerHTML = reversed.map(s => {
+      listEl.innerHTML = [...simuladosList].reverse().map(s => {
         const badgeCls = s.pct >= 80
           ? 'bg-emerald-100 text-emerald-800'
-          : (s.pct >= 65 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
-        const dateBr = s.date.split('-').reverse().join('/');
+          : (s.pct >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+        const datePt = s.date.split('-').reverse().join('/');
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">${escapeHtml(s.exam)}</span>
-                  <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(dateBr)}</span>
-                  ${s.duration ? `<span class="text-[10px] text-slate-400">• ${escapeHtml(s.duration)}</span>` : ''}
+                  <span class="text-[10px] font-semibold text-slate-400">${datePt}${s.duration ? ` • ${escapeHtml(s.duration)}` : ''}</span>
                 </div>
                 <h4 class="text-xs font-extrabold text-slate-900 mt-1">${escapeHtml(s.title)}</h4>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl ${badgeCls}">${s.pct}%</span>
-                <button type="button" onclick="confirmDeleteSimulado('${s.id}')" class="text-slate-300 hover:text-rose-500 font-bold text-base px-1">&times;</button>
+                <button
+                  type="button"
+                  onclick="confirmDeleteSimulado('${s.id}')"
+                  aria-label="Remover simulado"
+                  class="text-slate-300 hover:text-rose-500 text-base font-bold px-1"
+                >
+                  &times;
+                </button>
               </div>
             </div>
-            <div class="text-[11px] font-semibold text-slate-600">
-              Acertos: <strong class="text-slate-900">${s.hits}</strong> de ${s.total} questões
+            <div class="flex items-center justify-between text-[11px] text-slate-600 bg-slate-50 rounded-xl px-2.5 py-1.5">
+              <span>Acertos: <strong class="text-slate-800">${s.hits} / ${s.total}</strong></span>
+              <span>Erros: <strong class="text-rose-600">${s.total - s.hits}</strong></span>
             </div>
-            ${s.notes ? `<p class="text-[11px] text-slate-600 bg-slate-50 border border-slate-100 rounded-xl p-2.5 leading-relaxed">${escapeHtml(s.notes)}</p>` : ''}
+            ${s.notes ? `<p class="text-[11px] text-slate-600 leading-relaxed border-l-2 border-brand-500 pl-2.5">${escapeHtml(s.notes)}</p>` : ''}
           </div>
         `;
       }).join('');
     }
 
-    function renderSimuladosChart() {
-      const wrap = document.getElementById('simChartContainer');
-      if (simuladosList.length === 0) {
-        wrap.innerHTML = `<p class="text-[11px] text-slate-400 text-center">Registre seu 1º simulado para visualizar a curva de evolução.</p>`;
-        return;
-      }
-
-      const w = 320;
-      const h = 130;
-      const padL = 28;
-      const padR = 14;
-      const padT = 14;
-      const padB = 22;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
-
-      const yFor = (val) => padT + plotH - (Math.min(100, Math.max(0, val)) / 100) * plotH;
-      const xFor = (i) => simuladosList.length === 1
-        ? padL + plotW / 2
-        : padL + (i / (simuladosList.length - 1)) * plotW;
-
-      const points = simuladosList.map((s, i) => ({ x: xFor(i), y: yFor(s.pct), pct: s.pct, label: `#${i + 1}` }));
-      const polyline = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      const metaY = yFor(80).toFixed(1);
-
-      wrap.innerHTML = `
-        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
-          <!-- Linhas de referência -->
-          <line x1="${padL}" y1="${yFor(100)}" x2="${w - padR}" y2="${yFor(100)}" stroke="#e2e8f0" stroke-width="1" />
-          <line x1="${padL}" y1="${yFor(50)}" x2="${w - padR}" y2="${yFor(50)}" stroke="#e2e8f0" stroke-width="1" />
-          <line x1="${padL}" y1="${yFor(0)}" x2="${w - padR}" y2="${yFor(0)}" stroke="#cbd5e1" stroke-width="1" />
-          <!-- Meta 80% -->
-          <line x1="${padL}" y1="${metaY}" x2="${w - padR}" y2="${metaY}" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3" />
-          <!-- Rótulos eixo Y -->
-          <text x="${padL - 5}" y="${yFor(100) + 3}" text-anchor="end" font-size="9" fill="#94a3b8">100</text>
-          <text x="${padL - 5}" y="${Number(metaY) + 3}" text-anchor="end" font-size="9" font-weight="700" fill="#059669">80</text>
-          <text x="${padL - 5}" y="${yFor(50) + 3}" text-anchor="end" font-size="9" fill="#94a3b8">50</text>
-          <text x="${padL - 5}" y="${yFor(0) + 3}" text-anchor="end" font-size="9" fill="#94a3b8">0</text>
-          <!-- Curva -->
-          ${points.length > 1 ? `<polyline fill="none" stroke="#0f4c5c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyline}" />` : ''}
-          <!-- Pontos -->
-          ${points.map(p => `
-            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${p.pct >= 80 ? '#10b981' : '#0f4c5c'}" stroke="#ffffff" stroke-width="1.8" />
-            <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">${p.pct}%</text>
-            <text x="${p.x.toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="9" fill="#64748b">${p.label}</text>
-          `).join('')}
-        </svg>
-      `;
-    }
-
     // =========================================================================
-    // CONFIGURAÇÕES, BACKUP & MODO PWA
+    // CONFIGURAÇÕES, BACKUP JSON & ARQUIVOS OFICIAIS PWA (CHROME NATIVO)
     // =========================================================================
     function openSettingsSheet() {
       fillSupabaseInputs();
+      checkPwaReadiness();
       document.getElementById('settingsSheet').classList.remove('hidden');
     }
 
@@ -2781,26 +2844,15 @@ create policy "acesso_por_chave"
     }
 
     function exportBackupJson() {
-      try {
-        const data = {
-          appState,
-          topicsList,
-          simuladosList,
-          exportedAt: new Date().toISOString()
-        };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `backup_estudos_2027_${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Backup baixado com sucesso!');
-      } catch (e) {
-        showToast('Erro ao gerar o arquivo de backup.');
-      }
+      const payload = {
+        appState,
+        topicsList,
+        simuladosList,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      triggerFileDownload(blob, `estudos-2027-backup-${new Date().toISOString().slice(0, 10)}.json`);
+      showToast('Backup baixado com sucesso!');
     }
 
     function importBackupJson(event) {
@@ -2819,46 +2871,306 @@ create policy "acesso_por_chave"
               plannerDays: { ...(parsed.appState.plannerDays || {}) }
             };
           }
-          if (Array.isArray(parsed.topicsList) && parsed.topicsList.length > 0) {
-            topicsList = parsed.topicsList;
-          }
-          if (Array.isArray(parsed.simuladosList)) {
-            simuladosList = parsed.simuladosList;
-          }
+          if (Array.isArray(parsed.topicsList)) topicsList = parsed.topicsList;
+          if (Array.isArray(parsed.simuladosList)) simuladosList = parsed.simuladosList;
           persistAllData();
           renderAllViews();
-          closeSettingsSheet();
           showToast('Backup restaurado com sucesso!');
         } catch (e) {
-          showToast('Arquivo inválido. Selecione um backup .json gerado pelo app.');
+          showToast('Arquivo de backup inválido.');
         }
       };
       reader.readAsText(file);
       event.target.value = '';
     }
 
-    function setupPWA() {
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        const card = document.getElementById('nativeInstallCard');
-        if (card) card.classList.remove('hidden');
-      });
+    // =========================================================================
+    // PWA OFICIAL PARA SUGESTÃO AUTOMÁTICA DO CHROME (WebAPK)
+    // =========================================================================
+    function getManifestJsonString() {
+      const manifestObj = {
+        id: './',
+        name: 'Estudos 2027 — Guia Interativo',
+        short_name: 'Estudos 2027',
+        description: 'Ciclo de estudos flexível, Pomodoro 45 min, domínio de conteúdo e simulados.',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#f8fafc',
+        theme_color: '#0b323d',
+        icons: [
+          { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      return JSON.stringify(manifestObj, null, 2);
+    }
 
-      window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        const card = document.getElementById('nativeInstallCard');
-        if (card) card.classList.add('hidden');
-        showToast('App Estudos 2027 instalado na tela inicial!');
+    function getServiceWorkerJsString() {
+      return `const CACHE_NAME = 'estudos-2027-v1';
+const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+  );
+});
+`;
+    }
+
+    function createAppIconPngBlob(size) {
+      return new Promise((resolve, reject) => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          const grad = ctx.createLinearGradient(0, 0, size, size);
+          grad.addColorStop(0, '#0b323d');
+          grad.addColorStop(1, '#16748a');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, size, size);
+
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = size * 0.08;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size * 0.31, -Math.PI * 0.65, Math.PI * 1.15);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = size * 0.08;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(size / 2, size * 0.31);
+          ctx.lineTo(size / 2, size / 2);
+          ctx.lineTo(size * 0.63, size * 0.58);
+          ctx.stroke();
+
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('Falha ao gerar PNG'));
+          }, 'image/png');
+        } catch (err) {
+          reject(err);
+        }
       });
     }
 
-    async function triggerNativeInstall() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById('nativeInstallCard').classList.add('hidden');
+    /**
+     * Calcula CRC-32 (IEEE 802.3) para empacotamento ZIP sem dependências externas.
+     */
+    function computeCrc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let b = 0; b < 8; b++) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    /**
+     * Gera um arquivo ZIP válido (método STORE) diretamente no navegador.
+     */
+    function buildSimpleZipBlob(entries) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name);
+        const dataBytes = entry.bytes;
+        const crc = computeCrc32(dataBytes);
+        const size = dataBytes.length;
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x0021, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x0021, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      }
+
+      const centralSize = centralParts.reduce((sum, p) => sum + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+    }
+
+    async function downloadPwaZipBundle() {
+      try {
+        const encoder = new TextEncoder();
+        const [icon192Blob, icon512Blob] = await Promise.all([
+          createAppIconPngBlob(192),
+          createAppIconPngBlob(512)
+        ]);
+        const [icon192Buf, icon512Buf] = await Promise.all([
+          icon192Blob.arrayBuffer(),
+          icon512Blob.arrayBuffer()
+        ]);
+
+        const zipBlob = buildSimpleZipBlob([
+          { name: 'manifest.json', bytes: encoder.encode(getManifestJsonString()) },
+          { name: 'sw.js', bytes: encoder.encode(getServiceWorkerJsString()) },
+          { name: 'icon-192.png', bytes: new Uint8Array(icon192Buf) },
+          { name: 'icon-512.png', bytes: new Uint8Array(icon512Buf) }
+        ]);
+
+        triggerFileDownload(zipBlob, 'pwa-arquivos-github.zip');
+        showToast('Pacote .ZIP baixado! Extraia os 4 arquivos e suba com o index.html no GitHub.');
+      } catch (err) {
+        showToast('Erro ao gerar ZIP. Use os 4 botões individuais abaixo.');
+      }
+    }
+
+    function downloadManifestJson() {
+      const blob = new Blob([getManifestJsonString()], { type: 'application/manifest+json' });
+      triggerFileDownload(blob, 'manifest.json');
+      showToast('manifest.json baixado! Suba na raiz do GitHub.');
+    }
+
+    function downloadServiceWorkerJs() {
+      const blob = new Blob([getServiceWorkerJsString()], { type: 'application/javascript' });
+      triggerFileDownload(blob, 'sw.js');
+      showToast('sw.js baixado! Suba na raiz do GitHub.');
+    }
+
+    async function downloadAppIconPng(size) {
+      try {
+        const blob = await createAppIconPngBlob(size);
+        triggerFileDownload(blob, `icon-${size}.png`);
+        showToast(`icon-${size}.png baixado! Suba na raiz do GitHub.`);
+      } catch (e) {
+        showToast('Não foi possível gerar o ícone PNG.');
+      }
+    }
+
+    async function checkPwaReadiness() {
+      const badge = document.getElementById('pwaStatusBadge');
+      const msg = document.getElementById('pwaStatusMsg');
+      if (!badge || !msg) return;
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        badge.textContent = 'Instalado';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        msg.textContent = 'O Estudos 2027 já está instalado como aplicativo nativo no seu celular!';
+        return;
+      }
+
+      if (!/^https?:$/i.test(window.location.protocol)) {
+        badge.textContent = 'Prévia';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        return;
+      }
+
+      try {
+        const [mRes, iRes] = await Promise.all([
+          fetch('./manifest.json', { cache: 'no-store' }),
+          fetch('./icon-192.png', { cache: 'no-store' })
+        ]);
+        const hasSw = 'serviceWorker' in navigator && Boolean(await navigator.serviceWorker.getRegistration());
+
+        if (mRes.ok && iRes.ok && hasSw) {
+          badge.textContent = 'Pronto p/ Chrome';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          msg.textContent = 'Todos os arquivos PWA estão ativos! O próprio Google Chrome já oferece a opção nativa "Instalar aplicativo" no menu (⋮) e na barra de endereço.';
+        } else {
+          badge.textContent = 'Faltam arquivos';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        }
+      } catch (e) {
+        badge.textContent = 'Faltam arquivos';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      }
+    }
+
+    async function registerNativeServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      const isHttpsOrLocal = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+      if (!isHttpsOrLocal) return;
+
+      try {
+        await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      } catch (e) {
+        // sw.js ainda não foi enviado ao repositório — ignora sem quebrar o app
+      }
     }
 
     function renderAllViews() {
@@ -2877,8 +3189,8 @@ create policy "acesso_por_chave"
     // =========================================================================
     async function initApp() {
       loadFromLocalDevice();
-      setupPWA();
       renderAllViews();
+      registerNativeServiceWorker();
 
       supabaseConfig = loadSupabaseConfig();
       fillSupabaseInputs();
