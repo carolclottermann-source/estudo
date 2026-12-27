@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Estudos 2027" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="description" content="Ciclo de estudos flexível, Pomodoro 45 min, domínio de conteúdo e simulados com sincronização Supabase." />
+  <meta name="description" content="Ciclo de estudos flexível com 38 blocos, Pomodoro 45 min, domínio de conteúdo e simulados com sincronização Supabase." />
 
   <!-- Manifesto PWA real (necessário para o Chrome exibir a sugestão nativa de instalar app) -->
   <link rel="manifest" href="./manifest.json" />
@@ -138,7 +138,7 @@
     <main class="flex-1 px-3.5 pt-3.5 pb-24 space-y-4 overflow-x-hidden">
 
       <!-- ================================================================= -->
-      <!-- GUIA 1: CICLO DE ESTUDOS FLEXÍVEL                                 -->
+      <!-- GUIA 1: CICLO DE ESTUDOS FLEXÍVEL (38 BLOCOS)                     -->
       <!-- ================================================================= -->
       <section id="view-ciclo" class="space-y-3.5">
         <!-- Sub-navegação da guia Ciclo -->
@@ -149,7 +149,7 @@
             onclick="setCycleSubTab('fase1')"
             class="py-2 px-2 rounded-xl text-[11px] font-bold transition"
           >
-            Até Março
+            Ciclo (38)
           </button>
           <button
             type="button"
@@ -175,26 +175,34 @@
           <div class="bg-gradient-to-br from-brand-800 to-brand-700 text-white rounded-3xl p-4 shadow-md space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span id="cyclePhaseBadge" class="inline-flex items-center gap-1.5 bg-emerald-400/20 border border-emerald-300/30 text-emerald-200 text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full">
-                Fase 1 • Até Março/2027
+                Ciclo Completo • 38 Blocos
               </span>
               <span id="cycleLapCounter" class="text-[11px] font-bold text-brand-100">
-                Volta 1
+                Volta 1 (0/38)
               </span>
             </div>
 
             <div>
               <p class="text-[11px] uppercase tracking-wider text-brand-100/80 font-semibold">Próximo bloco da fila</p>
               <h2 id="nextBlockTitle" class="text-lg font-extrabold leading-snug mt-0.5">
-                Bloco 01 — Língua Portuguesa
+                Bloco 01 — Português
               </h2>
+              <p id="nextBlockTopic" class="text-xs font-bold text-emerald-200 mt-0.5">
+                Ortografia
+              </p>
               <p id="nextBlockFocus" class="text-xs text-brand-100/90 mt-1 leading-relaxed">
-                Interpretação de texto, ortografia, acentuação, classes de palavras e sintaxe (questões Legalle).
+                Dinâmica sugerida: Teoria objetiva + questões
               </p>
             </div>
 
-            <div class="flex items-center justify-between text-[11px] bg-white/10 rounded-xl px-3 py-2">
-              <span id="nextBlockMeta" class="font-semibold text-white">Meta: 2 × 45 min (Pomodoro)</span>
-              <span class="text-emerald-200 font-semibold">Sem atraso fixo</span>
+            <div class="space-y-1.5 bg-white/10 rounded-xl px-3 py-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span id="nextBlockMeta" class="font-semibold text-white">Bloco 01 de 38 • 1 × 45 min</span>
+                <span class="text-emerald-200 font-semibold">Sem atraso fixo</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                <div id="cycleLapProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-0.5">
@@ -234,7 +242,7 @@
           <!-- Lista dos Blocos da Fase Atual -->
           <div class="flex items-center justify-between px-0.5">
             <h3 id="cycleListHeading" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-              Fila do Ciclo (8 Blocos)
+              Ordem do Ciclo de Estudos (38 Blocos)
             </h3>
             <span id="cycleProgressSummary" class="text-[11px] font-bold text-brand-700">
               0 voltas completas
@@ -287,24 +295,17 @@
                     <td class="p-2 text-center font-bold text-emerald-700">✓</td>
                   </tr>
                   <tr>
-                    <td class="p-2 font-semibold text-slate-700">Constitucional</td>
-                    <td class="p-2 text-center text-amber-600 font-bold">Noç.</td>
-                    <td class="p-2 text-center text-slate-300">—</td>
+                    <td class="p-2 font-semibold text-slate-700">Legislação / Dir.</td>
                     <td class="p-2 text-center font-bold text-emerald-700">✓</td>
-                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
-                  </tr>
-                  <tr>
-                    <td class="p-2 font-semibold text-slate-700">Administrativo</td>
-                    <td class="p-2 text-center text-amber-600 font-bold">Noç.</td>
                     <td class="p-2 text-center text-slate-300">—</td>
                     <td class="p-2 text-center font-bold text-emerald-700">✓</td>
                     <td class="p-2 text-center font-bold text-emerald-700">✓</td>
                   </tr>
                   <tr>
                     <td class="p-2 font-semibold text-slate-700">Específicas</td>
-                    <td class="p-2 text-center text-brand-700 font-bold">F1</td>
-                    <td class="p-2 text-center text-slate-500 font-bold">F2</td>
-                    <td class="p-2 text-center text-slate-500 font-bold">F2</td>
+                    <td class="p-2 text-center text-brand-700 font-bold">Ciclo 38</td>
+                    <td class="p-2 text-center text-brand-700 font-bold">Ciclo 38</td>
+                    <td class="p-2 text-center text-brand-700 font-bold">Ciclo 38</td>
                     <td class="p-2 text-center text-slate-500 font-bold">F2</td>
                   </tr>
                 </tbody>
@@ -324,7 +325,7 @@
               </button>
             </div>
             <p id="promptTextBox" class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-2xl p-3">
-              Atue como mentor especialista em concursos públicos. Quero atualizar meu ciclo de estudos flexível (sem cronograma fixo por dia da semana, para absorver imprevistos sem acumular atrasos). Meus alvos são: Fundação Liberato (Banca Legalle, prova em março/2027) e, em pré-edital, Banco do Brasil, INSS e Câmara Municipal de Porto Alegre. Priorize uma base sólida nas disciplinas comuns (Português, RLM/Matemática, Informática e Noções de Direito). Garanta que 100% do conteúdo da Liberato seja fechado até março/2027 e deixe o aprofundamento das específicas (Previdenciário, Conhecimentos Bancários, Vendas e Legislação de Porto Alegre) para o ciclo pós-prova. Organize em blocos de 45 minutos (método Pomodoro) com metas de questões.
+              Atue como mentor especialista em concursos públicos. Quero atualizar meu ciclo de estudos flexível (sem cronograma fixo por dia da semana, para absorver imprevistos sem acumular atrasos). Meus alvos são: Fundação Liberato (Banca Legalle, prova em março/2027) e, em pré-edital, Banco do Brasil, INSS e Câmara Municipal de Porto Alegre. Priorize uma base sólida nas disciplinas comuns (Português, RLM/Matemática, Informática e Legislação) intercalando os 38 blocos estratégicos com foco em teoria objetiva, lei seca e questões em blocos de 45 minutos (método Pomodoro).
             </p>
           </div>
         </div>
@@ -383,7 +384,7 @@
               <input
                 id="pomoActiveSubject"
                 type="text"
-                placeholder="Ex.: Língua Portuguesa (Legalle)"
+                placeholder="Ex.: Português — Ortografia"
                 oninput="updateActiveSubject(this.value)"
                 class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
@@ -716,7 +717,7 @@
             </span>
           </div>
           <p id="pwaStatusMsg" class="text-[11px] text-brand-900/80 leading-relaxed">
-            Para o próprio Google Chrome oferecer "Instalar aplicativo" automaticamente no GitHub Pages, baixe os 4 arquivos abaixo e suba junto com o <strong>index.html</strong> na raiz do repositório:
+            Para o próprio Google Chrome oferecer "Instalar aplicativo" automaticamente no GitHub Pages, mantenha estes 4 arquivos na raiz do repositório junto com o <strong>index.html</strong>:
           </p>
           <button
             type="button"
@@ -826,7 +827,7 @@
                 type="text"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="ex.: estudos-2027-meu-codigo"
+                placeholder="ex.: estudos-2027-principal"
                 class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
@@ -924,7 +925,7 @@
           </div>
           <div>
             <label for="newTopicSubject" class="block text-[11px] font-bold text-slate-600 mb-1">Disciplina</label>
-            <input id="newTopicSubject" type="text" placeholder="Ex.: Específicos do Cargo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800" />
+            <input id="newTopicSubject" type="text" placeholder="Ex.: Legislação" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800" />
           </div>
           <div>
             <label for="newTopicTitle" class="block text-[11px] font-bold text-slate-600 mb-1">Tópico / Assunto</label>
@@ -1007,7 +1008,7 @@
 
           <div>
             <label for="simNotes" class="block text-[11px] font-bold text-slate-600 mb-1">Caderno de Erros / Observações</label>
-            <textarea id="simNotes" rows="2" placeholder="Ex.: Revisar crase e estatuto do servidor..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800"></textarea>
+            <textarea id="simNotes" rows="2" placeholder="Ex.: Revisar pontuação e Estatuto do Liberato..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800"></textarea>
           </div>
         </div>
 
@@ -1052,17 +1053,17 @@
     'use strict';
 
     // =========================================================================
-    // CONFIGURAÇÃO DE PERSISTÊNCIA (LOCAL + SUPABASE)
+    // CONFIGURAÇÃO DE ARMAZENAMENTO LOCAL E SUPABASE
     // =========================================================================
-    const LOCAL_STORAGE_KEY = 'estudos_2027_mobile_data_v2';
+    const LOCAL_STORAGE_KEY = 'estudos_2027_mobile_data_v1';
     const SUPABASE_CONFIG_STORAGE_KEY = 'estudos_2027_supabase_cfg_v1';
+    const SUPABASE_TABLE_NAME = 'estudos_2027_sync';
 
-    // OPCIONAL: deixe vazio para preencher direto na engrenagem ⚙️ no celular
+    // Opcional: deixe em branco e preencha pela engrenagem (⚙️) no app
     const DEFAULT_SUPABASE_URL = '';
     const DEFAULT_SUPABASE_ANON_KEY = '';
     const DEFAULT_SUPABASE_PROFILE_KEY = 'estudos-2027-principal';
 
-    const SUPABASE_TABLE_NAME = 'estudos_2027_sync';
     const SUPABASE_SETUP_SQL = `create table if not exists public.estudos_2027_sync (
   sync_key text primary key,
   payload jsonb not null,
@@ -1083,77 +1084,51 @@ create policy "acesso_por_chave"
   with check (true);`;
 
     // =========================================================================
-    // ESTRUTURA DO CICLO DE ESTUDOS 2027
+    // ESTRUTURA DO CICLO DE ESTUDOS 2027 (38 BLOCOS COMPLETOS + PÓS-PROVA)
     // =========================================================================
     const CYCLE_DATA = {
       fase1: {
-        badge: 'Fase 1 • Até Março/2027 (Liberato)',
-        heading: 'Fila Liberato + Base Comum (8 Blocos)',
+        badge: 'Ciclo Completo • 38 Blocos',
+        heading: 'Ordem do Ciclo de Estudos (38 Blocos)',
         blocks: [
-          {
-            id: 'f1_01',
-            num: '01',
-            subject: 'Língua Portuguesa',
-            pomos: 2,
-            tag: 'Base Core',
-            focus: 'Interpretação de texto, ortografia, acentuação, classes de palavras e sintaxe (questões Legalle).'
-          },
-          {
-            id: 'f1_02',
-            num: '02',
-            subject: 'Específicos — Liberato I',
-            pomos: 2,
-            tag: 'Liberato',
-            focus: 'Conteúdo técnico principal do cargo escolhido na Fundação Liberato + questões anteriores.'
-          },
-          {
-            id: 'f1_03',
-            num: '03',
-            subject: 'Matemática & RLM',
-            pomos: 2,
-            tag: 'Base Core',
-            focus: 'Porcentagem, regra de três, equações, lógica proposicional e sequências (base para os 4 concursos).'
-          },
-          {
-            id: 'f1_04',
-            num: '04',
-            subject: 'Legislação (Liberato / RS)',
-            pomos: 1,
-            tag: 'Liberato',
-            focus: 'Estatuto dos Servidores do RS (LC 10.098/94), CF/88 (Arts. 5º e 37) e normas da Fundação Liberato.'
-          },
-          {
-            id: 'f1_05',
-            num: '05',
-            subject: 'Informática',
-            pomos: 1,
-            tag: 'Base Core',
-            focus: 'Windows, Pacote Office/LibreOffice, navegadores, segurança da informação e atalhos (foco Legalle).'
-          },
-          {
-            id: 'f1_06',
-            num: '06',
-            subject: 'Português — Revisão & Questões',
-            pomos: 1,
-            tag: 'Base Core',
-            focus: 'Crase, concordância, regência, pontuação e bateria de 20 questões comentadas da Legalle.'
-          },
-          {
-            id: 'f1_07',
-            num: '07',
-            subject: 'Específicos — Liberato II',
-            pomos: 2,
-            tag: 'Liberato',
-            focus: 'Aprofundamento nos tópicos de maior peso do cargo + revisão ativa do caderno de erros.'
-          },
-          {
-            id: 'f1_08',
-            num: '08',
-            subject: 'Revisão Geral + Mini-Simulado',
-            pomos: 2,
-            tag: 'Revisão',
-            focus: 'Revisão dos erros acumulados na volta + mini-simulado cronometrado (30 a 40 questões).'
-          }
+          { id: 'c38_01', num: '01', subject: 'Português', topic: 'Ortografia', pomos: 1, tag: 'Português', focus: 'Teoria objetiva + questões' },
+          { id: 'c38_02', num: '02', subject: 'Informática', topic: 'Sistemas operacionais (Windows 11)', pomos: 1, tag: 'Informática', focus: 'Conceitos + atalhos + questões' },
+          { id: 'c38_03', num: '03', subject: 'Legislação', topic: 'CF/88 - Art. 37', pomos: 1, tag: 'Legislação', focus: 'Lei seca + marcação de exceções' },
+          { id: 'c38_04', num: '04', subject: 'Banco do Brasil', topic: 'Conhecimentos Bancários', pomos: 1, tag: 'BB', focus: 'Teoria + mapa de conceitos' },
+          { id: 'c38_05', num: '05', subject: 'Raciocínio Lógico', topic: 'Proporções simples e compostas', pomos: 1, tag: 'RLM', focus: 'Teoria breve + resolução prática' },
+          { id: 'c38_06', num: '06', subject: 'Legislação', topic: 'Lei 13.709', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_07', num: '07', subject: 'Informática', topic: 'Planilha eletrônica (Excel ou Calc)', pomos: 1, tag: 'Informática', focus: 'Fórmulas + prática + questões' },
+          { id: 'c38_08', num: '08', subject: 'INSS', topic: 'Seguridade Social na Constituição', pomos: 1, tag: 'INSS', focus: 'Lei seca (CF/88) + questões' },
+          { id: 'c38_09', num: '09', subject: 'Português', topic: 'Flexão e emprego de classes gramaticais', pomos: 1, tag: 'Português', focus: 'Teoria + questões' },
+          { id: 'c38_10', num: '10', subject: 'Legislação', topic: 'Estatuto do Liberato', pomos: 1, tag: 'Liberato', focus: 'Lei seca + resumo de pontos-chave' },
+          { id: 'c38_11', num: '11', subject: 'Informática', topic: 'Segurança da informação', pomos: 1, tag: 'Informática', focus: 'Conceitos (ameaças/defesas) + questões' },
+          { id: 'c38_12', num: '12', subject: 'Português', topic: 'Pontuação', pomos: 1, tag: 'Português', focus: 'Regras principais + questões' },
+          { id: 'c38_13', num: '13', subject: 'Legislação', topic: 'Lei 11.340', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_14', num: '14', subject: 'Banco do Brasil', topic: 'Vendas e Negociação', pomos: 1, tag: 'BB', focus: 'Teoria + interpretação de cenários' },
+          { id: 'c38_15', num: '15', subject: 'Informática', topic: 'Hardware e conceitos básicos', pomos: 1, tag: 'Informática', focus: 'Componentes/memórias + questões' },
+          { id: 'c38_16', num: '16', subject: 'INSS', topic: 'Regime Geral (RGPS) e Segurados', pomos: 1, tag: 'INSS', focus: 'Quadro comparativo + questões' },
+          { id: 'c38_17', num: '17', subject: 'Legislação', topic: 'CF/88 - Arts. 205 a 214', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_18', num: '18', subject: 'Raciocínio Lógico', topic: 'Problemas aritmético/geométrico/matriciais - Raciocínio lógico', pomos: 1, tag: 'RLM', focus: 'Bateria de exercícios práticos' },
+          { id: 'c38_19', num: '19', subject: 'Informática', topic: 'Editor de texto (Word ou Writer)', pomos: 1, tag: 'Informática', focus: 'Menus, ícones, atalhos + questões' },
+          { id: 'c38_20', num: '20', subject: 'Português', topic: 'Regência verbal e nominal', pomos: 1, tag: 'Português', focus: 'Lista de verbos cobrados + questões' },
+          { id: 'c38_21', num: '21', subject: 'Legislação', topic: 'Lei 14.498', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_22', num: '22', subject: 'Redação Oficial', topic: 'Redação oficial', pomos: 1, tag: 'Redação', focus: 'Manual da Presidência (pronomes/atributos) + questões' },
+          { id: 'c38_23', num: '23', subject: 'Informática', topic: 'Internet, navegação e computador em nuvem', pomos: 1, tag: 'Informática', focus: 'Protocolos/nuvem + questões' },
+          { id: 'c38_24', num: '24', subject: 'Legislação', topic: 'Lei 13.146', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_25', num: '25', subject: 'INSS', topic: 'Dependentes e Carências', pomos: 1, tag: 'INSS', focus: 'Tabela de classes e prazos + questões' },
+          { id: 'c38_26', num: '26', subject: 'Português', topic: 'Léxico', pomos: 1, tag: 'Português', focus: 'Semântica e vocabulário + questões' },
+          { id: 'c38_27', num: '27', subject: 'Informática', topic: 'Rede de computadores (noções básicas)', pomos: 1, tag: 'Informática', focus: 'Topologias/equipamentos + questões' },
+          { id: 'c38_28', num: '28', subject: 'Legislação', topic: 'CLT', pomos: 1, tag: 'Legislação', focus: 'Lei seca (artigos centrais) + questões' },
+          { id: 'c38_29', num: '29', subject: 'Banco do Brasil', topic: 'Atualidades do Mercado Financeiro', pomos: 1, tag: 'BB', focus: 'Leitura dirigida + questões' },
+          { id: 'c38_30', num: '30', subject: 'Informática', topic: 'Correio eletrônico', pomos: 1, tag: 'Informática', focus: 'Campos, protocolos e segurança + questões' },
+          { id: 'c38_31', num: '31', subject: 'Português', topic: 'Coordenação e Subordinação', pomos: 1, tag: 'Português', focus: 'Tabela de conjunções + questões' },
+          { id: 'c38_32', num: '32', subject: 'Legislação', topic: 'Lei 12.288', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_33', num: '33', subject: 'Raciocínio Lógico', topic: 'Álgebra proporcional (implicância lógica e equivalência lógica)', pomos: 1, tag: 'RLM', focus: 'Tabelas-verdade/equivalências + prática' },
+          { id: 'c38_34', num: '34', subject: 'Informática', topic: 'Apresentações eletrônicas (PowerPoint ou Impress)', pomos: 1, tag: 'Informática', focus: 'Recursos/atalhos + questões' },
+          { id: 'c38_35', num: '35', subject: 'INSS', topic: 'Principais Benefícios', pomos: 1, tag: 'INSS', focus: 'Requisitos e regras + questões' },
+          { id: 'c38_36', num: '36', subject: 'Legislação', topic: 'Lei 13.694', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_37', num: '37', subject: 'Português', topic: 'Relação morfossintática', pomos: 1, tag: 'Português', focus: 'Análise sintática + questões' },
+          { id: 'c38_38', num: '38', subject: 'Informática', topic: 'Recursos Digitais no ambiente de trabalho', pomos: 1, tag: 'Informática', focus: 'Ferramentas colaborativas + questões' }
         ]
       },
       fase2: {
@@ -1245,38 +1220,58 @@ create policy "acesso_por_chave"
 
     const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
+    const SYLLABUS_VERSION = 'v38';
+
+    // Conteúdo programático completo (espelhando os 38 blocos + Câmara POA)
     const DEFAULT_TOPICS = [
-      { id: 't_01', exam: 'Base Comum', subject: 'Português', title: 'Interpretação e Compreensão de Textos', status: 'nao_iniciado' },
-      { id: 't_02', exam: 'Base Comum', subject: 'Português', title: 'Ortografia, Acentuação e Classes de Palavras', status: 'nao_iniciado' },
-      { id: 't_03', exam: 'Base Comum', subject: 'Português', title: 'Sintaxe, Pontuação e Crase', status: 'nao_iniciado' },
-      { id: 't_04', exam: 'Base Comum', subject: 'Português', title: 'Concordância e Regência Verbal/Nominal', status: 'nao_iniciado' },
-      { id: 't_05', exam: 'Base Comum', subject: 'Matemática / RLM', title: 'Porcentagem, Razão, Proporção e Regra de Três', status: 'nao_iniciado' },
-      { id: 't_06', exam: 'Base Comum', subject: 'Matemática / RLM', title: 'Lógica Proposicional, Equivalências e Negações', status: 'nao_iniciado' },
-      { id: 't_07', exam: 'Base Comum', subject: 'Informática', title: 'Windows, Pacote Office / LibreOffice e Atalhos', status: 'nao_iniciado' },
-      { id: 't_08', exam: 'Base Comum', subject: 'Informática', title: 'Internet, Navegadores e Segurança da Informação', status: 'nao_iniciado' },
-      { id: 't_09', exam: 'Base Comum', subject: 'Dir. Constitucional', title: 'Direitos e Garantias Fundamentais (Art. 5º CF/88)', status: 'nao_iniciado' },
-      { id: 't_10', exam: 'Base Comum', subject: 'Dir. Administrativo', title: 'Princípios da Administração Pública (Art. 37 CF/88)', status: 'nao_iniciado' },
-      { id: 't_11', exam: 'Liberato', subject: 'Legislação RS', title: 'Estatuto dos Servidores do RS (LC 10.098/94)', status: 'nao_iniciado' },
-      { id: 't_12', exam: 'Liberato', subject: 'Legislação Liberato', title: 'Normas Institucionais e Regimento da Fundação Liberato', status: 'nao_iniciado' },
-      { id: 't_13', exam: 'Liberato', subject: 'Específicos Liberato', title: 'Conhecimentos Específicos do Cargo — Módulo I', status: 'nao_iniciado' },
-      { id: 't_14', exam: 'Liberato', subject: 'Específicos Liberato', title: 'Conhecimentos Específicos do Cargo — Módulo II', status: 'nao_iniciado' },
-      { id: 't_15', exam: 'INSS', subject: 'Previdenciário', title: 'Seguridade Social, Princípios e Financiamento', status: 'nao_iniciado' },
-      { id: 't_16', exam: 'INSS', subject: 'Previdenciário', title: 'RGPS: Segurados, Dependentes e Carência (Lei 8.213)', status: 'nao_iniciado' },
-      { id: 't_17', exam: 'INSS', subject: 'Previdenciário', title: 'Benefícios Previdenciários e BPC/LOAS', status: 'nao_iniciado' },
-      { id: 't_18', exam: 'INSS', subject: 'Ética & RJU', title: 'Decreto 1.171/94 e Lei 8.112/90', status: 'nao_iniciado' },
-      { id: 't_19', exam: 'BB', subject: 'Conh. Bancários', title: 'Sistema Financeiro Nacional (CMN, Bacen, CVM)', status: 'nao_iniciado' },
-      { id: 't_20', exam: 'BB', subject: 'Conh. Bancários', title: 'Produtos, Serviços Bancários e Mercado de Capitais', status: 'nao_iniciado' },
-      { id: 't_21', exam: 'BB', subject: 'Vendas & Negociação', title: 'Atendimento, Técnicas de Vendas e CDC Bancário', status: 'nao_iniciado' },
-      { id: 't_22', exam: 'BB', subject: 'Mat. Financeira', title: 'Juros Simples, Compostos e Sistemas Price/SAC', status: 'nao_iniciado' },
-      { id: 't_23', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Lei Orgânica do Município de Porto Alegre', status: 'nao_iniciado' },
-      { id: 't_24', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Regimento Interno da Câmara Municipal de POA', status: 'nao_iniciado' },
-      { id: 't_25', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Estatuto dos Funcionários Públicos de POA (LC 133/85)', status: 'nao_iniciado' }
+      { id: 'c38_t01', exam: 'Base Comum', subject: 'Português', title: 'Ortografia', status: 'nao_iniciado' },
+      { id: 'c38_t02', exam: 'Base Comum', subject: 'Informática', title: 'Sistemas operacionais (Windows 11)', status: 'nao_iniciado' },
+      { id: 'c38_t03', exam: 'Liberato', subject: 'Legislação', title: 'CF/88 - Art. 37', status: 'nao_iniciado' },
+      { id: 'c38_t04', exam: 'BB', subject: 'Banco do Brasil', title: 'Conhecimentos Bancários', status: 'nao_iniciado' },
+      { id: 'c38_t05', exam: 'Base Comum', subject: 'Raciocínio Lógico', title: 'Proporções simples e compostas', status: 'nao_iniciado' },
+      { id: 'c38_t06', exam: 'Liberato', subject: 'Legislação', title: 'Lei 13.709 (LGPD)', status: 'nao_iniciado' },
+      { id: 'c38_t07', exam: 'Base Comum', subject: 'Informática', title: 'Planilha eletrônica (Excel ou Calc)', status: 'nao_iniciado' },
+      { id: 'c38_t08', exam: 'INSS', subject: 'INSS', title: 'Seguridade Social na Constituição', status: 'nao_iniciado' },
+      { id: 'c38_t09', exam: 'Base Comum', subject: 'Português', title: 'Flexão e emprego de classes gramaticais', status: 'nao_iniciado' },
+      { id: 'c38_t10', exam: 'Liberato', subject: 'Legislação', title: 'Estatuto do Liberato', status: 'nao_iniciado' },
+      { id: 'c38_t11', exam: 'Base Comum', subject: 'Informática', title: 'Segurança da informação', status: 'nao_iniciado' },
+      { id: 'c38_t12', exam: 'Base Comum', subject: 'Português', title: 'Pontuação', status: 'nao_iniciado' },
+      { id: 'c38_t13', exam: 'Liberato', subject: 'Legislação', title: 'Lei 11.340', status: 'nao_iniciado' },
+      { id: 'c38_t14', exam: 'BB', subject: 'Banco do Brasil', title: 'Vendas e Negociação', status: 'nao_iniciado' },
+      { id: 'c38_t15', exam: 'Base Comum', subject: 'Informática', title: 'Hardware e conceitos básicos', status: 'nao_iniciado' },
+      { id: 'c38_t16', exam: 'INSS', subject: 'INSS', title: 'Regime Geral (RGPS) e Segurados', status: 'nao_iniciado' },
+      { id: 'c38_t17', exam: 'Liberato', subject: 'Legislação', title: 'CF/88 - Arts. 205 a 214', status: 'nao_iniciado' },
+      { id: 'c38_t18', exam: 'Base Comum', subject: 'Raciocínio Lógico', title: 'Problemas aritmético/geométrico/matriciais - Raciocínio lógico', status: 'nao_iniciado' },
+      { id: 'c38_t19', exam: 'Base Comum', subject: 'Informática', title: 'Editor de texto (Word ou Writer)', status: 'nao_iniciado' },
+      { id: 'c38_t20', exam: 'Base Comum', subject: 'Português', title: 'Regência verbal e nominal', status: 'nao_iniciado' },
+      { id: 'c38_t21', exam: 'Liberato', subject: 'Legislação', title: 'Lei 14.498', status: 'nao_iniciado' },
+      { id: 'c38_t22', exam: 'Liberato', subject: 'Redação Oficial', title: 'Redação oficial (Manual da Presidência)', status: 'nao_iniciado' },
+      { id: 'c38_t23', exam: 'Base Comum', subject: 'Informática', title: 'Internet, navegação e computador em nuvem', status: 'nao_iniciado' },
+      { id: 'c38_t24', exam: 'Liberato', subject: 'Legislação', title: 'Lei 13.146', status: 'nao_iniciado' },
+      { id: 'c38_t25', exam: 'INSS', subject: 'INSS', title: 'Dependentes e Carências', status: 'nao_iniciado' },
+      { id: 'c38_t26', exam: 'Base Comum', subject: 'Português', title: 'Léxico', status: 'nao_iniciado' },
+      { id: 'c38_t27', exam: 'Base Comum', subject: 'Informática', title: 'Rede de computadores (noções básicas)', status: 'nao_iniciado' },
+      { id: 'c38_t28', exam: 'Liberato', subject: 'Legislação', title: 'CLT', status: 'nao_iniciado' },
+      { id: 'c38_t29', exam: 'BB', subject: 'Banco do Brasil', title: 'Atualidades do Mercado Financeiro', status: 'nao_iniciado' },
+      { id: 'c38_t30', exam: 'Base Comum', subject: 'Informática', title: 'Correio eletrônico', status: 'nao_iniciado' },
+      { id: 'c38_t31', exam: 'Base Comum', subject: 'Português', title: 'Coordenação e Subordinação', status: 'nao_iniciado' },
+      { id: 'c38_t32', exam: 'Liberato', subject: 'Legislação', title: 'Lei 12.288', status: 'nao_iniciado' },
+      { id: 'c38_t33', exam: 'Base Comum', subject: 'Raciocínio Lógico', title: 'Álgebra proporcional (implicância lógica e equivalência lógica)', status: 'nao_iniciado' },
+      { id: 'c38_t34', exam: 'Base Comum', subject: 'Informática', title: 'Apresentações eletrônicas (PowerPoint ou Impress)', status: 'nao_iniciado' },
+      { id: 'c38_t35', exam: 'INSS', subject: 'INSS', title: 'Principais Benefícios', status: 'nao_iniciado' },
+      { id: 'c38_t36', exam: 'Liberato', subject: 'Legislação', title: 'Lei 13.694', status: 'nao_iniciado' },
+      { id: 'c38_t37', exam: 'Base Comum', subject: 'Português', title: 'Relação morfossintática', status: 'nao_iniciado' },
+      { id: 'c38_t38', exam: 'Base Comum', subject: 'Informática', title: 'Recursos Digitais no ambiente de trabalho', status: 'nao_iniciado' },
+      { id: 'c38_poa1', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Lei Orgânica do Município de Porto Alegre', status: 'nao_iniciado' },
+      { id: 'c38_poa2', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Regimento Interno da Câmara Municipal de POA', status: 'nao_iniciado' },
+      { id: 'c38_poa3', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Estatuto dos Funcionários Públicos de POA (LC 133/85)', status: 'nao_iniciado' }
     ];
 
     // =========================================================================
     // ESTADO DA APLICAÇÃO
     // =========================================================================
     let appState = {
+      syllabusVersion: SYLLABUS_VERSION,
       activeTab: 'ciclo',
       cycleSubTab: 'fase1',
       cycleCurrentIdx: { fase1: 0, fase2: 0 },
@@ -1285,7 +1280,7 @@ create policy "acesso_por_chave"
       plannerSelectedDay: '2027-01-01',
       plannerOnlyFilled: false,
       plannerDays: {},
-      activeSubject: 'Língua Portuguesa'
+      activeSubject: 'Português — Ortografia'
     };
 
     let topicsList = JSON.parse(JSON.stringify(DEFAULT_TOPICS));
@@ -1588,10 +1583,45 @@ create policy "acesso_por_chave"
         }
         lastModifiedAt = Number(parsed.updatedAt) || 0;
         pendingSupabaseSync = Boolean(parsed.pendingSupabaseSync);
+        ensureSyllabusMigration(false);
         return true;
       } catch (e) {
         return false;
       }
+    }
+
+    /**
+     * Migra automaticamente perfis antigos para o conteúdo programático de 38 blocos,
+     * preservando qualquer assunto já estudado ou adicionado manualmente pelo usuário.
+     */
+    function ensureSyllabusMigration(shouldSyncCloud = false) {
+      if (appState.syllabusVersion === SYLLABUS_VERSION) return false;
+
+      const preservedUserTopics = Array.isArray(topicsList)
+        ? topicsList.filter(t => {
+            const isLegacyDefault = /^t_\d{2}$/.test(String(t.id || ''));
+            return !isLegacyDefault || t.status !== 'nao_iniciado';
+          })
+        : [];
+
+      const existingIds = new Set(preservedUserTopics.map(t => t.id));
+      const freshDefaults = DEFAULT_TOPICS
+        .filter(t => !existingIds.has(t.id))
+        .map(t => ({ ...t }));
+
+      topicsList = [...freshDefaults, ...preservedUserTopics];
+      appState.syllabusVersion = SYLLABUS_VERSION;
+      appState.cycleCurrentIdx.fase1 = 0;
+      if (!appState.activeSubject || appState.activeSubject === 'Língua Portuguesa') {
+        appState.activeSubject = 'Português — Ortografia';
+      }
+
+      if (shouldSyncCloud) {
+        persistAllData();
+      } else {
+        saveToLocalDevice(true);
+      }
+      return true;
     }
 
     function loadSupabaseConfig() {
@@ -1809,8 +1839,13 @@ create policy "acesso_por_chave"
             }
             lastModifiedAt = remoteTs || Date.now();
             pendingSupabaseSync = false;
-            saveToLocalDevice(false);
+            const migrated = ensureSyllabusMigration(false);
+            saveToLocalDevice(migrated);
             renderAllViews();
+            if (migrated) {
+              await pushToSupabase(false);
+              return true;
+            }
           } else if (lastModifiedAt > remoteTs) {
             await pushToSupabase(false);
             return true;
@@ -1972,12 +2007,32 @@ create policy "acesso_por_chave"
 
       const counts = blocks.map(b => Number(appState.cycleCompletions[b.id] || 0));
       const fullLaps = Math.min(...counts);
+      const doneInCurrentLap = counts.filter(c => c > fullLaps).length;
+      const lapPct = Math.round((doneInCurrentLap / blocks.length) * 100);
 
       document.getElementById('cyclePhaseBadge').textContent = data.badge;
-      document.getElementById('cycleLapCounter').textContent = `Volta ${fullLaps + 1}`;
+      document.getElementById('cycleLapCounter').textContent = `Volta ${fullLaps + 1} (${doneInCurrentLap}/${blocks.length})`;
       document.getElementById('nextBlockTitle').textContent = `Bloco ${currentBlock.num} — ${currentBlock.subject}`;
-      document.getElementById('nextBlockFocus').textContent = currentBlock.focus;
-      document.getElementById('nextBlockMeta').textContent = `Meta: ${currentBlock.pomos} × 45 min (${currentBlock.pomos * 45} min)`;
+
+      const topicEl = document.getElementById('nextBlockTopic');
+      if (topicEl) {
+        if (currentBlock.topic) {
+          topicEl.textContent = currentBlock.topic;
+          topicEl.classList.remove('hidden');
+        } else {
+          topicEl.textContent = '';
+          topicEl.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('nextBlockFocus').textContent = currentBlock.topic
+        ? `Dinâmica sugerida: ${currentBlock.focus}`
+        : currentBlock.focus;
+      document.getElementById('nextBlockMeta').textContent = `Bloco ${currentBlock.num} de ${blocks.length} • ${currentBlock.pomos} × 45 min`;
+
+      const barEl = document.getElementById('cycleLapProgressBar');
+      if (barEl) barEl.style.width = `${lapPct}%`;
+
       document.getElementById('cycleListHeading').textContent = data.heading;
       document.getElementById('cycleProgressSummary').textContent = `${fullLaps} ${fullLaps === 1 ? 'volta completa' : 'voltas completas'}`;
 
@@ -1985,11 +2040,12 @@ create policy "acesso_por_chave"
       listEl.innerHTML = blocks.map((b, idx) => {
         const doneCount = Number(appState.cycleCompletions[b.id] || 0);
         const isNext = idx === curIdx;
+        const doneThisLap = doneCount > fullLaps;
         return `
-          <div class="bg-white border ${isNext ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200'} rounded-2xl p-3.5 shadow-xs space-y-2">
+          <div class="bg-white border ${isNext ? 'border-brand-500 ring-2 ring-brand-500/20' : (doneThisLap ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200')} rounded-2xl p-3.5 shadow-xs space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-2.5 min-w-0">
-                <span class="shrink-0 w-8 h-8 rounded-xl ${isNext ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-700'} font-extrabold text-xs flex items-center justify-center">
+                <span class="shrink-0 w-8 h-8 rounded-xl ${isNext ? 'bg-brand-700 text-white' : (doneThisLap ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700')} font-extrabold text-xs flex items-center justify-center">
                   ${b.num}
                 </span>
                 <div class="min-w-0">
@@ -1997,10 +2053,11 @@ create policy "acesso_por_chave"
                     <h4 class="text-xs font-extrabold text-slate-900">${escapeHtml(b.subject)}</h4>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">${escapeHtml(b.tag)}</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(b.focus)}</p>
+                  ${b.topic ? `<p class="text-xs font-bold text-brand-800 mt-0.5 leading-snug">${escapeHtml(b.topic)}</p>` : ''}
+                  <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${b.topic ? `<strong class="text-slate-600">Dinâmica:</strong> ${escapeHtml(b.focus)}` : escapeHtml(b.focus)}</p>
                 </div>
               </div>
-              <span class="shrink-0 text-[10px] font-extrabold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700">
+              <span class="shrink-0 text-[10px] font-extrabold px-2 py-1 rounded-lg ${doneThisLap ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
                 ${doneCount}×
               </span>
             </div>
@@ -2055,12 +2112,13 @@ create policy "acesso_por_chave"
     function sendSpecificBlockToPomodoro(sub, idx) {
       const b = CYCLE_DATA[sub].blocks[idx];
       if (!b) return;
-      appState.activeSubject = b.subject;
+      const label = b.topic ? `${b.subject} — ${b.topic}` : b.subject;
+      appState.activeSubject = label;
       const input = document.getElementById('pomoActiveSubject');
-      if (input) input.value = b.subject;
+      if (input) input.value = label;
       persistAllData();
       switchTab('pomodoro');
-      showToast(`"${b.subject}" carregada no Pomodoro!`);
+      showToast(`"${label}" carregado no Pomodoro!`);
     }
 
     function copyCyclePrompt() {
@@ -2908,7 +2966,7 @@ create policy "acesso_por_chave"
     }
 
     function getServiceWorkerJsString() {
-      return `const CACHE_NAME = 'estudos-2027-v1';
+      return `const CACHE_NAME = 'estudos-2027-v2';
 const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
