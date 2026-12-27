@@ -1,0 +1,3270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Estudos 2027 — App Mobile (Liberato, BB, INSS &amp; Câmara POA)</title>
+
+  <!-- Metadados PWA oficiais para sugestão nativa do Chrome (Android) e Safari (iOS) -->
+  <meta name="theme-color" content="#0b323d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Estudos 2027" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Ciclo de estudos flexível com 38 blocos, Pomodoro 45 min, domínio de conteúdo e simulados com sincronização Supabase." />
+
+  <!-- Manifesto PWA real (necessário para o Chrome exibir a sugestão nativa de instalar app) -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- Ícone SVG inline de fallback para aba do navegador -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f4c5c'/%3E%3Ccircle cx='64' cy='64' r='40' fill='none' stroke='%2334d399' stroke-width='9' stroke-dasharray='190 60' stroke-linecap='round'/%3E%3Cpath d='M64 40v24l16 10' fill='none' stroke='%23ffffff' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef8fa',
+              100: '#d5eef3',
+              200: '#afdce6',
+              500: '#16748a',
+              600: '#125e70',
+              700: '#0f4c5c',
+              800: '#0d3f4d',
+              900: '#0b323d'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Tone.js para aviso sonoro suave do Pomodoro -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+  <!-- Supabase JS v2 para sincronização do banco de dados na nuvem -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-anim {
+      animation: slideUp 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex justify-center">
+
+  <!-- Moldura Mobile Centralizada (ocupa 100% no celular e simula app no desktop) -->
+  <div class="w-full max-w-md min-h-screen bg-slate-50 flex flex-col relative shadow-2xl border-x border-slate-200/80">
+
+    <!-- =================================================================== -->
+    <!-- TOPO FIXO DO APLICATIVO                                             -->
+    <!-- =================================================================== -->
+    <header
+      class="sticky top-0 z-30 bg-gradient-to-r from-brand-900 via-brand-800 to-brand-700 text-white px-4 pt-3 pb-3 shadow-md"
+      style="padding-top: max(0.75rem, env(safe-area-inset-top));"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <!-- Identidade do App -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-extrabold text-sm text-emerald-300 shrink-0 shadow-xs">
+            27
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm font-extrabold tracking-tight leading-tight truncate">Estudos 2027</h1>
+            <p class="text-[11px] text-brand-100/85 truncate">Liberato • BB • INSS • POA</p>
+          </div>
+        </div>
+
+        <!-- Status de Sincronização + Configurações -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onclick="openSettingsSheet()"
+            class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 active:scale-95 transition border border-white/15 rounded-full px-2.5 py-1.5 text-[11px] font-semibold"
+            title="Status do banco de dados e sincronização"
+          >
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+            <span id="syncText">Iniciando</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openSettingsSheet()"
+            aria-label="Abrir configurações, PWA e Supabase"
+            class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition border border-white/15 flex items-center justify-center"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- CONTEÚDO PRINCIPAL (4 GUIAS)                                        -->
+    <!-- =================================================================== -->
+    <main class="flex-1 px-3.5 pt-3.5 pb-24 space-y-4 overflow-x-hidden">
+
+      <!-- ================================================================= -->
+      <!-- GUIA 1: CICLO DE ESTUDOS FLEXÍVEL (38 BLOCOS)                     -->
+      <!-- ================================================================= -->
+      <section id="view-ciclo" class="space-y-3.5">
+        <!-- Sub-navegação da guia Ciclo -->
+        <div class="grid grid-cols-3 bg-slate-200/80 p-1 rounded-2xl gap-1">
+          <button
+            type="button"
+            id="cycleSub-fase1"
+            onclick="setCycleSubTab('fase1')"
+            class="py-2 px-2 rounded-xl text-[11px] font-bold transition"
+          >
+            Ciclo (38)
+          </button>
+          <button
+            type="button"
+            id="cycleSub-fase2"
+            onclick="setCycleSubTab('fase2')"
+            class="py-2 px-2 rounded-xl text-[11px] font-bold transition"
+          >
+            Pós-Prova
+          </button>
+          <button
+            type="button"
+            id="cycleSub-base"
+            onclick="setCycleSubTab('base')"
+            class="py-2 px-2 rounded-xl text-[11px] font-bold transition"
+          >
+            Base &amp; Prompt
+          </button>
+        </div>
+
+        <!-- Painel dinâmico das Fases 1 e 2 -->
+        <div id="cyclePhasePanel" class="space-y-3.5">
+          <!-- Cartão de Destaque: Próximo Bloco da Fila -->
+          <div class="bg-gradient-to-br from-brand-800 to-brand-700 text-white rounded-3xl p-4 shadow-md space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="cyclePhaseBadge" class="inline-flex items-center gap-1.5 bg-emerald-400/20 border border-emerald-300/30 text-emerald-200 text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full">
+                Ciclo Completo • 38 Blocos
+              </span>
+              <span id="cycleLapCounter" class="text-[11px] font-bold text-brand-100">
+                Volta 1 (0/38)
+              </span>
+            </div>
+
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-brand-100/80 font-semibold">Próximo bloco da fila</p>
+              <h2 id="nextBlockTitle" class="text-lg font-extrabold leading-snug mt-0.5">
+                Bloco 01 — Português
+              </h2>
+              <p id="nextBlockTopic" class="text-xs font-bold text-emerald-200 mt-0.5">
+                Ortografia
+              </p>
+              <p id="nextBlockFocus" class="text-xs text-brand-100/90 mt-1 leading-relaxed">
+                Dinâmica sugerida: Teoria objetiva + questões
+              </p>
+            </div>
+
+            <div class="space-y-1.5 bg-white/10 rounded-xl px-3 py-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span id="nextBlockMeta" class="font-semibold text-white">Bloco 01 de 38 • 1 × 45 min</span>
+                <span class="text-emerald-200 font-semibold">Sem atraso fixo</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                <div id="cycleLapProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <button
+                type="button"
+                onclick="sendNextBlockToPomodoro()"
+                class="bg-white text-brand-900 hover:bg-brand-50 active:scale-95 transition font-extrabold text-xs py-3 px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Ir p/ Pomodoro
+              </button>
+              <button
+                type="button"
+                onclick="completeCurrentCycleBlock()"
+                class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 transition text-white font-extrabold text-xs py-3 px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                Concluir Bloco
+              </button>
+            </div>
+          </div>
+
+          <!-- Aviso acolhedor de flexibilidade -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-start gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">
+              ✓
+            </span>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              <strong class="text-slate-800">Ciclo sem culpa:</strong> surgiu imprevisto ou questão de saúde? Sem problema. Quando retornar, basta continuar exatamente do bloco destacado acima.
+            </p>
+          </div>
+
+          <!-- Lista dos Blocos da Fase Atual -->
+          <div class="flex items-center justify-between px-0.5">
+            <h3 id="cycleListHeading" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              Ordem do Ciclo de Estudos (38 Blocos)
+            </h3>
+            <span id="cycleProgressSummary" class="text-[11px] font-bold text-brand-700">
+              0 voltas completas
+            </span>
+          </div>
+
+          <div id="cycleBlocksList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Painel Base Comum & Prompt -->
+        <div id="cycleBasePanel" class="hidden space-y-3.5">
+          <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Mapa da Base Comum (Pré-Edital)</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Disciplinas que servem para os 4 concursos — estude forte até março/2027.
+              </p>
+            </div>
+            <div class="overflow-x-auto -mx-1 px-1">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead>
+                  <tr class="bg-brand-800 text-white">
+                    <th class="p-2 rounded-tl-xl font-bold">Matéria</th>
+                    <th class="p-2 font-bold text-center">Lib.</th>
+                    <th class="p-2 font-bold text-center">BB</th>
+                    <th class="p-2 font-bold text-center">INSS</th>
+                    <th class="p-2 rounded-tr-xl font-bold text-center">POA</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="bg-emerald-50/40">
+                    <td class="p-2 font-bold text-slate-800">Português</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                  </tr>
+                  <tr class="bg-emerald-50/40">
+                    <td class="p-2 font-bold text-slate-800">Mat. / RLM</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                  </tr>
+                  <tr class="bg-emerald-50/40">
+                    <td class="p-2 font-bold text-slate-800">Informática</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 font-semibold text-slate-700">Legislação / Dir.</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                    <td class="p-2 text-center text-slate-300">—</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                    <td class="p-2 text-center font-bold text-emerald-700">✓</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 font-semibold text-slate-700">Específicas</td>
+                    <td class="p-2 text-center text-brand-700 font-bold">Ciclo 38</td>
+                    <td class="p-2 text-center text-brand-700 font-bold">Ciclo 38</td>
+                    <td class="p-2 text-center text-brand-700 font-bold">Ciclo 38</td>
+                    <td class="p-2 text-center text-slate-500 font-bold">F2</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold text-slate-900">Prompt Pronto p/ Reajustar</h2>
+              <button
+                type="button"
+                onclick="copyCyclePrompt()"
+                class="bg-brand-700 hover:bg-brand-800 active:scale-95 transition text-white text-[11px] font-bold px-3 py-1.5 rounded-xl"
+              >
+                Copiar Prompt
+              </button>
+            </div>
+            <p id="promptTextBox" class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-2xl p-3">
+              Atue como mentor especialista em concursos públicos. Quero atualizar meu ciclo de estudos flexível (sem cronograma fixo por dia da semana, para absorver imprevistos sem acumular atrasos). Meus alvos são: Fundação Liberato (Banca Legalle, prova em março/2027) e, em pré-edital, Banco do Brasil, INSS e Câmara Municipal de Porto Alegre. Priorize uma base sólida nas disciplinas comuns (Português, RLM/Matemática, Informática e Legislação) intercalando os 38 blocos estratégicos com foco em teoria objetiva, lei seca e questões em blocos de 45 minutos (método Pomodoro).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- GUIA 2: POMODORO 45 MIN & PLANNER 2027                            -->
+      <!-- ================================================================= -->
+      <section id="view-pomodoro" class="hidden space-y-3.5">
+        <!-- Card do Cronômetro Pomodoro -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Cronômetro Pomodoro</h2>
+              <p id="timerStatusLabel" class="text-[11px] text-slate-500">Pronto para iniciar 45 min de foco</p>
+            </div>
+            <button
+              type="button"
+              id="btnSoundToggle"
+              onclick="toggleSound()"
+              class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 active:scale-95 transition"
+            >
+              Som: ON
+            </button>
+          </div>
+
+          <!-- Seletor de Modo -->
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+            <button type="button" id="pomoMode-focus" onclick="setTimerMode('focus')" class="py-2 rounded-xl text-[11px] font-bold transition">
+              Foco 45m
+            </button>
+            <button type="button" id="pomoMode-short" onclick="setTimerMode('short')" class="py-2 rounded-xl text-[11px] font-bold transition">
+              Pausa 10m
+            </button>
+            <button type="button" id="pomoMode-long" onclick="setTimerMode('long')" class="py-2 rounded-xl text-[11px] font-bold transition">
+              Longa 20m
+            </button>
+          </div>
+
+          <!-- Relógio Digital + Barra de Progresso -->
+          <div class="text-center py-2 space-y-2">
+            <div id="timerDisplay" class="text-5xl font-extrabold tracking-tight text-brand-900 tabular-nums">
+              45:00
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="timerProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Disciplina em foco -->
+          <div class="grid grid-cols-1 gap-2">
+            <div>
+              <label for="pomoActiveSubject" class="block text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1">
+                Disciplina deste ciclo (salva no dia selecionado abaixo)
+              </label>
+              <input
+                id="pomoActiveSubject"
+                type="text"
+                placeholder="Ex.: Português — Ortografia"
+                oninput="updateActiveSubject(this.value)"
+                class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </div>
+          </div>
+
+          <!-- Botões do Timer -->
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              id="btnTimerStartPause"
+              onclick="toggleTimer()"
+              class="col-span-2 bg-brand-700 hover:bg-brand-800 active:scale-95 transition text-white font-extrabold text-sm py-3 rounded-2xl shadow-sm"
+            >
+              Iniciar 45 min
+            </button>
+            <button
+              type="button"
+              onclick="resetTimer()"
+              class="bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-slate-700 font-bold text-xs py-3 rounded-2xl"
+            >
+              Reiniciar
+            </button>
+          </div>
+
+          <!-- Atalho para registrar Pomodoro concluído manualmente -->
+          <button
+            type="button"
+            onclick="markNextPomodoroOnSelectedDay()"
+            class="w-full bg-emerald-50 hover:bg-emerald-100 active:scale-95 transition border border-emerald-200 text-emerald-800 font-bold text-xs py-2.5 rounded-2xl"
+          >
+            + Marcar 1 Pomodoro (45 min) no dia selecionado
+          </button>
+        </div>
+
+        <!-- Planner Mensal 2027 -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Planner 2027</h2>
+              <p id="plannerPhaseNote" class="text-[11px] text-brand-700 font-semibold">Fase 1: Liberato + Base</p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                onclick="changePlannerMonth(-1)"
+                aria-label="Mês anterior"
+                class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 font-bold text-slate-700 flex items-center justify-center"
+              >
+                ‹
+              </button>
+              <select
+                id="plannerMonthSelect"
+                onchange="selectPlannerMonth(Number(this.value))"
+                class="bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none"
+              ></select>
+              <button
+                type="button"
+                onclick="changePlannerMonth(1)"
+                aria-label="Próximo mês"
+                class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 font-bold text-slate-700 flex items-center justify-center"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+
+          <!-- Resumo do Mês -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-brand-50 border border-brand-100 rounded-2xl p-2.5 text-center">
+              <span class="block text-[10px] font-bold uppercase text-brand-700">Pomodoros</span>
+              <span id="monthStatPomos" class="block text-base font-extrabold text-brand-900 mt-0.5">0</span>
+              <span id="monthStatHours" class="block text-[10px] text-brand-600">0h 00m</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 text-center">
+              <span class="block text-[10px] font-bold uppercase text-slate-500">Questões</span>
+              <span id="monthStatQuestions" class="block text-base font-extrabold text-slate-900 mt-0.5">0</span>
+              <span id="monthStatHits" class="block text-[10px] text-slate-500">0 acertos</span>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-2.5 text-center">
+              <span class="block text-[10px] font-bold uppercase text-emerald-700">Precisão</span>
+              <span id="monthStatPct" class="block text-base font-extrabold text-emerald-800 mt-0.5">—</span>
+              <span class="block text-[10px] text-emerald-600">Meta 80%</span>
+            </div>
+          </div>
+
+          <!-- Filtro rápido de visualização dos dias -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] font-semibold text-slate-500">Toque no dia para marcar 4 × 45 min</span>
+            <button
+              type="button"
+              id="btnPlannerOnlyFilled"
+              onclick="togglePlannerOnlyFilled()"
+              class="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg active:scale-95 transition"
+            >
+              Só preenchidos
+            </button>
+          </div>
+
+          <!-- Lista de Dias do Mês Selecionado -->
+          <div id="plannerDaysList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- GUIA 3: FASE DOS CONTEÚDOS (EDITAL)                               -->
+      <!-- ================================================================= -->
+      <section id="view-conteudos" class="hidden space-y-3.5">
+        <!-- Painel de Progresso Geral -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Domínio do Conteúdo</h2>
+              <p class="text-[11px] text-slate-500">Acompanhe a fase real de cada assunto</p>
+            </div>
+            <button
+              type="button"
+              onclick="openNewTopicSheet()"
+              class="bg-brand-700 hover:bg-brand-800 active:scale-95 transition text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm"
+            >
+              + Assunto
+            </button>
+          </div>
+
+          <!-- Barra empilhada de progresso -->
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden flex">
+            <div id="barDominado" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%;"></div>
+            <div id="barAprof" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%;"></div>
+            <div id="barLeitura" class="bg-sky-400 h-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+
+          <!-- 4 Contadores das Fases -->
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+              <span id="cntNaoIniciado" class="block text-sm font-extrabold text-slate-700">0</span>
+              <span class="block text-[9px] font-bold text-slate-500 uppercase">Pendente</span>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2">
+              <span id="cntLeitura" class="block text-sm font-extrabold text-sky-700">0</span>
+              <span class="block text-[9px] font-bold text-sky-600 uppercase">Leitura</span>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+              <span id="cntAprof" class="block text-sm font-extrabold text-amber-700">0</span>
+              <span class="block text-[9px] font-bold text-amber-600 uppercase">Aprofund.</span>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+              <span id="cntDominado" class="block text-sm font-extrabold text-emerald-700">0</span>
+              <span class="block text-[9px] font-bold text-emerald-600 uppercase">Dominado</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtros Horizontais por Concurso -->
+        <div id="topicExamFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Filtro por Status + Busca -->
+        <div class="grid grid-cols-2 gap-2">
+          <input
+            id="topicSearchInput"
+            type="search"
+            placeholder="Buscar assunto..."
+            oninput="renderTopicsList()"
+            class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+          <select
+            id="topicStatusFilter"
+            onchange="renderTopicsList()"
+            class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          >
+            <option value="all">Todas as fases</option>
+            <option value="nao_iniciado">Não iniciado</option>
+            <option value="leitura">Leitura inicial</option>
+            <option value="aprofundamento">Aprofundamento</option>
+            <option value="dominado">Assunto dominado</option>
+          </select>
+        </div>
+
+        <!-- Lista de Assuntos -->
+        <div id="topicsListContainer" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- GUIA 4: ACOMPANHAMENTO DE SIMULADOS                               -->
+      <!-- ================================================================= -->
+      <section id="view-simulados" class="hidden space-y-3.5">
+        <!-- Cabeçalho + Botão Novo Simulado -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Simulados &amp; Evolução</h2>
+              <p class="text-[11px] text-slate-500">Registre provas e acompanhe sua curva até 80%+</p>
+            </div>
+            <button
+              type="button"
+              onclick="openNewSimuladoSheet()"
+              class="bg-brand-700 hover:bg-brand-800 active:scale-95 transition text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm"
+            >
+              + Simulado
+            </button>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 text-center">
+              <span class="block text-[10px] font-bold uppercase text-slate-500">Feitos</span>
+              <span id="simKpiTotal" class="block text-base font-extrabold text-slate-900 mt-0.5">0</span>
+            </div>
+            <div class="bg-brand-50 border border-brand-100 rounded-2xl p-2.5 text-center">
+              <span class="block text-[10px] font-bold uppercase text-brand-700">Média</span>
+              <span id="simKpiAvg" class="block text-base font-extrabold text-brand-900 mt-0.5">—</span>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-2.5 text-center">
+              <span class="block text-[10px] font-bold uppercase text-emerald-700">Melhor</span>
+              <span id="simKpiBest" class="block text-base font-extrabold text-emerald-800 mt-0.5">—</span>
+            </div>
+          </div>
+
+          <!-- Gráfico SVG de Evolução -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold text-slate-700">Evolução (% de acertos)</span>
+              <span class="text-[10px] font-bold text-emerald-700">--- Meta 80%</span>
+            </div>
+            <div id="simChartContainer" class="w-full h-36 flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <!-- Lista de Simulados -->
+        <div id="simuladosListContainer" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- BARRA INFERIOR FIXA (ESTILO APP NATIVO)                             -->
+    <!-- =================================================================== -->
+    <nav
+      class="fixed bottom-0 w-full max-w-md z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)]"
+      style="padding-bottom: max(0.35rem, env(safe-area-inset-bottom));"
+      aria-label="Navegação principal"
+    >
+      <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
+        <button
+          type="button"
+          data-tab="ciclo"
+          onclick="switchTab('ciclo')"
+          class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition active:scale-95"
+        >
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Ciclo</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="pomodoro"
+          onclick="switchTab('pomodoro')"
+          class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition active:scale-95"
+        >
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Pomodoro</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="conteudos"
+          onclick="switchTab('conteudos')"
+          class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition active:scale-95"
+        >
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span>Edital</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="simulados"
+          onclick="switchTab('simulados')"
+          class="nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-bold transition active:scale-95"
+        >
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Simulados</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM SHEET: CONFIGURAÇÕES, SUPABASE, PWA NATIVO & BACKUP          -->
+    <!-- =================================================================== -->
+    <div id="settingsSheet" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-end justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl max-h-[90vh] overflow-y-auto p-5 space-y-4 sheet-anim shadow-2xl">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Banco de Dados &amp; App</h3>
+            <p class="text-[11px] text-slate-500">Supabase, sugestão nativa do Chrome e backup</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeSettingsSheet()"
+            class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-lg flex items-center justify-center"
+          >
+            &times;
+          </button>
+        </div>
+
+        <!-- Resumo do Salvamento Atual -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-800">Status do Salvamento</span>
+            <span id="settingsSyncBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              Verificando...
+            </span>
+          </div>
+          <p id="settingsSyncDesc" class="text-[11px] text-slate-500 leading-relaxed">
+            Verificando conexão com o armazenamento local e banco Supabase.
+          </p>
+        </div>
+
+        <!-- Sugestão Automática do Chrome (PWA WebAPK no GitHub Pages) -->
+        <div class="bg-brand-50 border border-brand-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-brand-900">Sugestão Automática do Chrome</span>
+            <span id="pwaStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              Verificando...
+            </span>
+          </div>
+          <p id="pwaStatusMsg" class="text-[11px] text-brand-900/80 leading-relaxed">
+            Para o próprio Google Chrome oferecer "Instalar aplicativo" automaticamente no GitHub Pages, mantenha estes 4 arquivos na raiz do repositório junto com o <strong>index.html</strong>:
+          </p>
+          <button
+            type="button"
+            onclick="downloadPwaZipBundle()"
+            class="w-full bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl shadow-sm transition"
+          >
+            Baixar Pacote .ZIP (os 4 arquivos PWA)
+          </button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onclick="downloadManifestJson()"
+              class="bg-white border border-brand-200 hover:bg-brand-100/60 active:scale-95 text-brand-900 font-bold text-[11px] py-2 px-2 rounded-xl transition"
+            >
+              1. manifest.json
+            </button>
+            <button
+              type="button"
+              onclick="downloadServiceWorkerJs()"
+              class="bg-white border border-brand-200 hover:bg-brand-100/60 active:scale-95 text-brand-900 font-bold text-[11px] py-2 px-2 rounded-xl transition"
+            >
+              2. sw.js
+            </button>
+            <button
+              type="button"
+              onclick="downloadAppIconPng(192)"
+              class="bg-white border border-brand-200 hover:bg-brand-100/60 active:scale-95 text-brand-900 font-bold text-[11px] py-2 px-2 rounded-xl transition"
+            >
+              3. icon-192.png
+            </button>
+            <button
+              type="button"
+              onclick="downloadAppIconPng(512)"
+              class="bg-white border border-brand-200 hover:bg-brand-100/60 active:scale-95 text-brand-900 font-bold text-[11px] py-2 px-2 rounded-xl transition"
+            >
+              4. icon-512.png
+            </button>
+          </div>
+        </div>
+
+        <!-- Configuração do Banco de Dados Supabase -->
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="block text-xs font-extrabold text-emerald-950">Banco de Dados Supabase</span>
+              <span class="block text-[11px] text-emerald-800/80">Sincronize celular e computador na nuvem</span>
+            </div>
+            <button
+              type="button"
+              onclick="copySupabaseSql()"
+              class="shrink-0 bg-white border border-emerald-300 hover:bg-emerald-100 active:scale-95 text-emerald-900 font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition"
+            >
+              Copiar SQL
+            </button>
+          </div>
+
+          <!-- Painel de diagnóstico em tempo real do Supabase -->
+          <div id="sbDiagBox" class="bg-white/90 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] text-slate-600 leading-relaxed">
+            <div class="flex items-center justify-between gap-2">
+              <span id="sbDiagTitle" class="font-bold text-slate-700">Aguardando configuração</span>
+              <span id="sbDiagTime" class="text-[10px] font-mono text-slate-400"></span>
+            </div>
+            <p id="sbDiagMsg" class="mt-0.5 text-[11px] text-slate-500">
+              Preencha a Project URL e a chave Anon/Publishable para ativar a sincronização automática.
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <div>
+              <label for="sbUrlInput" class="block text-[11px] font-bold text-slate-600 mb-0.5">Project URL</label>
+              <input
+                id="sbUrlInput"
+                type="url"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="https://seu-projeto.supabase.co"
+                class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-0.5">
+                <label for="sbKeyInput" class="block text-[11px] font-bold text-slate-600">Anon / Publishable Key</label>
+                <button
+                  type="button"
+                  id="btnToggleSbKey"
+                  onclick="toggleSupabaseKeyVisibility()"
+                  class="text-[10px] font-bold text-emerald-700 hover:text-emerald-900"
+                >
+                  Mostrar chave
+                </button>
+              </div>
+              <input
+                id="sbKeyInput"
+                type="password"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="sb_publishable_... ou eyJhbGciOi..."
+                class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label for="sbProfileInput" class="block text-[11px] font-bold text-slate-600 mb-0.5">Código do seu perfil (use o mesmo no PC e celular)</label>
+              <input
+                id="sbProfileInput"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="ex.: estudos-2027-principal"
+                class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button
+              type="button"
+              onclick="connectSupabaseFromUI()"
+              class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-sm transition"
+            >
+              Conectar / Testar
+            </button>
+            <button
+              type="button"
+              onclick="disconnectSupabase()"
+              class="bg-white border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-600 font-bold text-xs py-2.5 px-3 rounded-xl transition"
+            >
+              Desconectar
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="pullFromSupabase(true)"
+              class="bg-white border border-emerald-200 hover:bg-emerald-100/60 active:scale-95 text-emerald-900 font-bold text-[11px] py-2 px-2.5 rounded-xl transition"
+            >
+              ↓ Baixar da Nuvem
+            </button>
+            <button
+              type="button"
+              onclick="forcePushToSupabase()"
+              class="bg-white border border-emerald-200 hover:bg-emerald-100/60 active:scale-95 text-emerald-900 font-bold text-[11px] py-2 px-2.5 rounded-xl transition"
+            >
+              ↑ Enviar p/ Nuvem
+            </button>
+          </div>
+        </div>
+
+        <!-- Backup Portátil em JSON -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <span class="block text-xs font-extrabold text-slate-800">Backup Portátil (Arquivo)</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="exportBackupJson()"
+              class="bg-white border border-slate-200 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold text-xs py-2.5 rounded-xl transition"
+            >
+              Baixar Backup
+            </button>
+            <label class="bg-white border border-slate-200 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold text-xs py-2.5 rounded-xl transition text-center cursor-pointer">
+              Restaurar Backup
+              <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeSettingsSheet()"
+          class="w-full bg-slate-900 text-white font-bold text-xs py-3 rounded-2xl"
+        >
+          Fechar
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM SHEET: ADICIONAR ASSUNTO NO EDITAL                           -->
+    <!-- =================================================================== -->
+    <div id="newTopicSheet" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-end justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl p-5 space-y-3.5 sheet-anim shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900">Novo Assunto no Edital</h3>
+          <button
+            type="button"
+            onclick="closeNewTopicSheet()"
+            class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-lg flex items-center justify-center"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label for="newTopicExam" class="block text-[11px] font-bold text-slate-600 mb-1">Concurso / Grupo</label>
+            <select id="newTopicExam" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800">
+              <option value="Liberato">Liberato (até Março/2027)</option>
+              <option value="Base Comum">Base Comum (Todos)</option>
+              <option value="BB">Banco do Brasil</option>
+              <option value="INSS">INSS</option>
+              <option value="Câmara POA">Câmara POA</option>
+            </select>
+          </div>
+          <div>
+            <label for="newTopicSubject" class="block text-[11px] font-bold text-slate-600 mb-1">Disciplina</label>
+            <input id="newTopicSubject" type="text" placeholder="Ex.: Legislação" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800" />
+          </div>
+          <div>
+            <label for="newTopicTitle" class="block text-[11px] font-bold text-slate-600 mb-1">Tópico / Assunto</label>
+            <input id="newTopicTitle" type="text" placeholder="Ex.: Redação Oficial / Normas Técnicas" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800" />
+          </div>
+          <div>
+            <label for="newTopicStatus" class="block text-[11px] font-bold text-slate-600 mb-1">Fase Atual</label>
+            <select id="newTopicStatus" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800">
+              <option value="nao_iniciado">Não iniciado</option>
+              <option value="leitura">Leitura inicial</option>
+              <option value="aprofundamento">Aprofundamento</option>
+              <option value="dominado">Assunto dominado</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="addNewTopic()"
+          class="w-full bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-extrabold text-xs py-3 rounded-2xl transition"
+        >
+          Salvar Assunto
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM SHEET: REGISTRAR NOVO SIMULADO                               -->
+    <!-- =================================================================== -->
+    <div id="newSimuladoSheet" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-end justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl max-h-[90vh] overflow-y-auto p-5 space-y-3.5 sheet-anim shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900">Registrar Simulado</h3>
+          <button
+            type="button"
+            onclick="closeNewSimuladoSheet()"
+            class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-lg flex items-center justify-center"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="simDate" class="block text-[11px] font-bold text-slate-600 mb-1">Data</label>
+              <input id="simDate" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800" />
+            </div>
+            <div>
+              <label for="simExam" class="block text-[11px] font-bold text-slate-600 mb-1">Concurso Alvo</label>
+              <select id="simExam" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800">
+                <option value="Liberato (Legalle)">Liberato (Legalle)</option>
+                <option value="Base Comum">Base Comum</option>
+                <option value="Banco do Brasil">Banco do Brasil</option>
+                <option value="INSS">INSS</option>
+                <option value="Câmara POA">Câmara POA</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="simTitle" class="block text-[11px] font-bold text-slate-600 mb-1">Nome / Prova</label>
+            <input id="simTitle" type="text" placeholder="Ex.: Simulado 01 — Prova Anterior Legalle" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="simTotal" class="block text-[11px] font-bold text-slate-600 mb-1">Questões</label>
+              <input id="simTotal" type="number" min="1" inputmode="numeric" placeholder="40" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-center text-slate-800" />
+            </div>
+            <div>
+              <label for="simHits" class="block text-[11px] font-bold text-slate-600 mb-1">Acertos</label>
+              <input id="simHits" type="number" min="0" inputmode="numeric" placeholder="32" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-center text-slate-800" />
+            </div>
+            <div>
+              <label for="simDuration" class="block text-[11px] font-bold text-slate-600 mb-1">Tempo</label>
+              <input id="simDuration" type="text" placeholder="2h30" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-center text-slate-800" />
+            </div>
+          </div>
+
+          <div>
+            <label for="simNotes" class="block text-[11px] font-bold text-slate-600 mb-1">Caderno de Erros / Observações</label>
+            <textarea id="simNotes" rows="2" placeholder="Ex.: Revisar pontuação e Estatuto do Liberato..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800"></textarea>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="addNewSimulado()"
+          class="w-full bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-extrabold text-xs py-3 rounded-2xl transition"
+        >
+          Salvar Simulado
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO (SEM alert/confirm)                -->
+    <!-- =================================================================== -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-xs bg-white rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div>
+          <h3 id="confirmTitle" class="text-sm font-extrabold text-slate-900">Confirmar ação</h3>
+          <p id="confirmMessage" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeConfirmModal(false)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">
+            Cancelar
+          </button>
+          <button type="button" onclick="closeConfirmModal(true)" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs py-2.5 rounded-xl">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST DE FEEDBACK -->
+    <div id="toastEl" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl text-center"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA COMPLETA DO APLICATIVO MOBILE + PWA + SUPABASE                 -->
+  <!-- ===================================================================== -->
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // CONFIGURAÇÃO DE ARMAZENAMENTO LOCAL E SUPABASE
+    // =========================================================================
+    const LOCAL_STORAGE_KEY = 'estudos_2027_mobile_data_v1';
+    const SUPABASE_CONFIG_STORAGE_KEY = 'estudos_2027_supabase_cfg_v1';
+    const SUPABASE_TABLE_NAME = 'estudos_2027_sync';
+
+    // Opcional: deixe em branco e preencha pela engrenagem (⚙️) no app
+    const DEFAULT_SUPABASE_URL = '';
+    const DEFAULT_SUPABASE_ANON_KEY = '';
+    const DEFAULT_SUPABASE_PROFILE_KEY = 'estudos-2027-principal';
+
+    const SUPABASE_SETUP_SQL = `create table if not exists public.estudos_2027_sync (
+  sync_key text primary key,
+  payload jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.estudos_2027_sync to anon, authenticated;
+
+alter table public.estudos_2027_sync enable row level security;
+
+drop policy if exists "acesso_por_chave" on public.estudos_2027_sync;
+create policy "acesso_por_chave"
+  on public.estudos_2027_sync
+  for all
+  to anon, authenticated
+  using (true)
+  with check (true);`;
+
+    // =========================================================================
+    // ESTRUTURA DO CICLO DE ESTUDOS 2027 (38 BLOCOS COMPLETOS + PÓS-PROVA)
+    // =========================================================================
+    const CYCLE_DATA = {
+      fase1: {
+        badge: 'Ciclo Completo • 38 Blocos',
+        heading: 'Ordem do Ciclo de Estudos (38 Blocos)',
+        blocks: [
+          { id: 'c38_01', num: '01', subject: 'Português', topic: 'Ortografia', pomos: 1, tag: 'Português', focus: 'Teoria objetiva + questões' },
+          { id: 'c38_02', num: '02', subject: 'Informática', topic: 'Sistemas operacionais (Windows 11)', pomos: 1, tag: 'Informática', focus: 'Conceitos + atalhos + questões' },
+          { id: 'c38_03', num: '03', subject: 'Legislação', topic: 'CF/88 - Art. 37', pomos: 1, tag: 'Legislação', focus: 'Lei seca + marcação de exceções' },
+          { id: 'c38_04', num: '04', subject: 'Banco do Brasil', topic: 'Conhecimentos Bancários', pomos: 1, tag: 'BB', focus: 'Teoria + mapa de conceitos' },
+          { id: 'c38_05', num: '05', subject: 'Raciocínio Lógico', topic: 'Proporções simples e compostas', pomos: 1, tag: 'RLM', focus: 'Teoria breve + resolução prática' },
+          { id: 'c38_06', num: '06', subject: 'Legislação', topic: 'Lei 13.709', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_07', num: '07', subject: 'Informática', topic: 'Planilha eletrônica (Excel ou Calc)', pomos: 1, tag: 'Informática', focus: 'Fórmulas + prática + questões' },
+          { id: 'c38_08', num: '08', subject: 'INSS', topic: 'Seguridade Social na Constituição', pomos: 1, tag: 'INSS', focus: 'Lei seca (CF/88) + questões' },
+          { id: 'c38_09', num: '09', subject: 'Português', topic: 'Flexão e emprego de classes gramaticais', pomos: 1, tag: 'Português', focus: 'Teoria + questões' },
+          { id: 'c38_10', num: '10', subject: 'Legislação', topic: 'Estatuto do Liberato', pomos: 1, tag: 'Liberato', focus: 'Lei seca + resumo de pontos-chave' },
+          { id: 'c38_11', num: '11', subject: 'Informática', topic: 'Segurança da informação', pomos: 1, tag: 'Informática', focus: 'Conceitos (ameaças/defesas) + questões' },
+          { id: 'c38_12', num: '12', subject: 'Português', topic: 'Pontuação', pomos: 1, tag: 'Português', focus: 'Regras principais + questões' },
+          { id: 'c38_13', num: '13', subject: 'Legislação', topic: 'Lei 11.340', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_14', num: '14', subject: 'Banco do Brasil', topic: 'Vendas e Negociação', pomos: 1, tag: 'BB', focus: 'Teoria + interpretação de cenários' },
+          { id: 'c38_15', num: '15', subject: 'Informática', topic: 'Hardware e conceitos básicos', pomos: 1, tag: 'Informática', focus: 'Componentes/memórias + questões' },
+          { id: 'c38_16', num: '16', subject: 'INSS', topic: 'Regime Geral (RGPS) e Segurados', pomos: 1, tag: 'INSS', focus: 'Quadro comparativo + questões' },
+          { id: 'c38_17', num: '17', subject: 'Legislação', topic: 'CF/88 - Arts. 205 a 214', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_18', num: '18', subject: 'Raciocínio Lógico', topic: 'Problemas aritmético/geométrico/matriciais - Raciocínio lógico', pomos: 1, tag: 'RLM', focus: 'Bateria de exercícios práticos' },
+          { id: 'c38_19', num: '19', subject: 'Informática', topic: 'Editor de texto (Word ou Writer)', pomos: 1, tag: 'Informática', focus: 'Menus, ícones, atalhos + questões' },
+          { id: 'c38_20', num: '20', subject: 'Português', topic: 'Regência verbal e nominal', pomos: 1, tag: 'Português', focus: 'Lista de verbos cobrados + questões' },
+          { id: 'c38_21', num: '21', subject: 'Legislação', topic: 'Lei 14.498', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_22', num: '22', subject: 'Redação Oficial', topic: 'Redação oficial', pomos: 1, tag: 'Redação', focus: 'Manual da Presidência (pronomes/atributos) + questões' },
+          { id: 'c38_23', num: '23', subject: 'Informática', topic: 'Internet, navegação e computador em nuvem', pomos: 1, tag: 'Informática', focus: 'Protocolos/nuvem + questões' },
+          { id: 'c38_24', num: '24', subject: 'Legislação', topic: 'Lei 13.146', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_25', num: '25', subject: 'INSS', topic: 'Dependentes e Carências', pomos: 1, tag: 'INSS', focus: 'Tabela de classes e prazos + questões' },
+          { id: 'c38_26', num: '26', subject: 'Português', topic: 'Léxico', pomos: 1, tag: 'Português', focus: 'Semântica e vocabulário + questões' },
+          { id: 'c38_27', num: '27', subject: 'Informática', topic: 'Rede de computadores (noções básicas)', pomos: 1, tag: 'Informática', focus: 'Topologias/equipamentos + questões' },
+          { id: 'c38_28', num: '28', subject: 'Legislação', topic: 'CLT', pomos: 1, tag: 'Legislação', focus: 'Lei seca (artigos centrais) + questões' },
+          { id: 'c38_29', num: '29', subject: 'Banco do Brasil', topic: 'Atualidades do Mercado Financeiro', pomos: 1, tag: 'BB', focus: 'Leitura dirigida + questões' },
+          { id: 'c38_30', num: '30', subject: 'Informática', topic: 'Correio eletrônico', pomos: 1, tag: 'Informática', focus: 'Campos, protocolos e segurança + questões' },
+          { id: 'c38_31', num: '31', subject: 'Português', topic: 'Coordenação e Subordinação', pomos: 1, tag: 'Português', focus: 'Tabela de conjunções + questões' },
+          { id: 'c38_32', num: '32', subject: 'Legislação', topic: 'Lei 12.288', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_33', num: '33', subject: 'Raciocínio Lógico', topic: 'Álgebra proporcional (implicância lógica e equivalência lógica)', pomos: 1, tag: 'RLM', focus: 'Tabelas-verdade/equivalências + prática' },
+          { id: 'c38_34', num: '34', subject: 'Informática', topic: 'Apresentações eletrônicas (PowerPoint ou Impress)', pomos: 1, tag: 'Informática', focus: 'Recursos/atalhos + questões' },
+          { id: 'c38_35', num: '35', subject: 'INSS', topic: 'Principais Benefícios', pomos: 1, tag: 'INSS', focus: 'Requisitos e regras + questões' },
+          { id: 'c38_36', num: '36', subject: 'Legislação', topic: 'Lei 13.694', pomos: 1, tag: 'Legislação', focus: 'Lei seca + questões' },
+          { id: 'c38_37', num: '37', subject: 'Português', topic: 'Relação morfossintática', pomos: 1, tag: 'Português', focus: 'Análise sintática + questões' },
+          { id: 'c38_38', num: '38', subject: 'Informática', topic: 'Recursos Digitais no ambiente de trabalho', pomos: 1, tag: 'Informática', focus: 'Ferramentas colaborativas + questões' }
+        ]
+      },
+      fase2: {
+        badge: 'Fase 2 • Pós-Prova (BB, INSS & POA)',
+        heading: 'Fila Pós-Prova Pré-Edital (8 Blocos)',
+        blocks: [
+          {
+            id: 'f2_01',
+            num: '01',
+            subject: 'Direito Previdenciário (INSS)',
+            pomos: 2,
+            tag: 'INSS',
+            focus: 'Seguridade Social, RGPS, segurados, dependentes, carência, benefícios e custeio (Leis 8.213 e 8.212).'
+          },
+          {
+            id: 'f2_02',
+            num: '02',
+            subject: 'Conhecimentos Bancários (BB)',
+            pomos: 2,
+            tag: 'BB',
+            focus: 'Sistema Financeiro Nacional, produtos e serviços bancários, mercado de capitais e atualidades.'
+          },
+          {
+            id: 'f2_03',
+            num: '03',
+            subject: 'Dir. Constitucional & Adm.',
+            pomos: 2,
+            tag: 'INSS + POA',
+            focus: 'Organização do Estado, Poder Legislativo, atos administrativos, agentes públicos e improbidade.'
+          },
+          {
+            id: 'f2_04',
+            num: '04',
+            subject: 'Legislação Municipal (POA)',
+            pomos: 2,
+            tag: 'Câmara POA',
+            focus: 'Lei Orgânica de Porto Alegre, Regimento Interno da Câmara e Estatuto dos Servidores (LC 133/85).'
+          },
+          {
+            id: 'f2_05',
+            num: '05',
+            subject: 'Português + Redação',
+            pomos: 1,
+            tag: 'Manutenção',
+            focus: 'Questões Cebraspe/Cesgranrio e bancas locais + treino de estrutura dissertativa.'
+          },
+          {
+            id: 'f2_06',
+            num: '06',
+            subject: 'Vendas & Mat. Financeira (BB)',
+            pomos: 2,
+            tag: 'BB',
+            focus: 'Técnicas de vendas, atendimento, juros compostos, Price/SAC e noções de inglês instrumental.'
+          },
+          {
+            id: 'f2_07',
+            num: '07',
+            subject: 'Informática & RLM (Questões)',
+            pomos: 1,
+            tag: 'Manutenção',
+            focus: 'Bateria de questões de RLM, planilhas, redes, segurança da informação e noções de TI.'
+          },
+          {
+            id: 'f2_08',
+            num: '08',
+            subject: 'Ética + RJU (INSS) + Revisão',
+            pomos: 2,
+            tag: 'Revisão',
+            focus: 'Decreto 1.171/94, Lei 8.112/90 + revisão do caderno de erros de todas as matérias da volta.'
+          }
+        ]
+      }
+    };
+
+    const MONTHS_2027 = [
+      { name: 'Janeiro 2027', short: 'Jan/27', phase: 'Fase 1: Base Sólida + Liberato (Legalle)' },
+      { name: 'Fevereiro 2027', short: 'Fev/27', phase: 'Fase 1: Reta Final Fundação Liberato' },
+      { name: 'Março 2027', short: 'Mar/27', phase: 'Mês da Prova: Fundação Liberato (Legalle)' },
+      { name: 'Abril 2027', short: 'Abr/27', phase: 'Fase 2: Pós-Prova (BB • INSS • POA)' },
+      { name: 'Maio 2027', short: 'Mai/27', phase: 'Fase 2: Aprofundamento Específicas' },
+      { name: 'Junho 2027', short: 'Jun/27', phase: 'Fase 2: Aprofundamento Específicas' },
+      { name: 'Julho 2027', short: 'Jul/27', phase: 'Fase 2: Específicas + Manutenção Base' },
+      { name: 'Agosto 2027', short: 'Ago/27', phase: 'Fase 2: Específicas + Manutenção Base' },
+      { name: 'Setembro 2027', short: 'Set/27', phase: 'Fase 2: Específicas + Simulados' },
+      { name: 'Outubro 2027', short: 'Out/27', phase: 'Fase 2: Específicas + Simulados' },
+      { name: 'Novembro 2027', short: 'Nov/27', phase: 'Fase 2: Revisões Intensivas' },
+      { name: 'Dezembro 2027', short: 'Dez/27', phase: 'Fase 2: Consolidação Anual' }
+    ];
+
+    const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    const SYLLABUS_VERSION = 'v38';
+
+    // Conteúdo programático completo (espelhando os 38 blocos + Câmara POA)
+    const DEFAULT_TOPICS = [
+      { id: 'c38_t01', exam: 'Base Comum', subject: 'Português', title: 'Ortografia', status: 'nao_iniciado' },
+      { id: 'c38_t02', exam: 'Base Comum', subject: 'Informática', title: 'Sistemas operacionais (Windows 11)', status: 'nao_iniciado' },
+      { id: 'c38_t03', exam: 'Liberato', subject: 'Legislação', title: 'CF/88 - Art. 37', status: 'nao_iniciado' },
+      { id: 'c38_t04', exam: 'BB', subject: 'Banco do Brasil', title: 'Conhecimentos Bancários', status: 'nao_iniciado' },
+      { id: 'c38_t05', exam: 'Base Comum', subject: 'Raciocínio Lógico', title: 'Proporções simples e compostas', status: 'nao_iniciado' },
+      { id: 'c38_t06', exam: 'Liberato', subject: 'Legislação', title: 'Lei 13.709 (LGPD)', status: 'nao_iniciado' },
+      { id: 'c38_t07', exam: 'Base Comum', subject: 'Informática', title: 'Planilha eletrônica (Excel ou Calc)', status: 'nao_iniciado' },
+      { id: 'c38_t08', exam: 'INSS', subject: 'INSS', title: 'Seguridade Social na Constituição', status: 'nao_iniciado' },
+      { id: 'c38_t09', exam: 'Base Comum', subject: 'Português', title: 'Flexão e emprego de classes gramaticais', status: 'nao_iniciado' },
+      { id: 'c38_t10', exam: 'Liberato', subject: 'Legislação', title: 'Estatuto do Liberato', status: 'nao_iniciado' },
+      { id: 'c38_t11', exam: 'Base Comum', subject: 'Informática', title: 'Segurança da informação', status: 'nao_iniciado' },
+      { id: 'c38_t12', exam: 'Base Comum', subject: 'Português', title: 'Pontuação', status: 'nao_iniciado' },
+      { id: 'c38_t13', exam: 'Liberato', subject: 'Legislação', title: 'Lei 11.340', status: 'nao_iniciado' },
+      { id: 'c38_t14', exam: 'BB', subject: 'Banco do Brasil', title: 'Vendas e Negociação', status: 'nao_iniciado' },
+      { id: 'c38_t15', exam: 'Base Comum', subject: 'Informática', title: 'Hardware e conceitos básicos', status: 'nao_iniciado' },
+      { id: 'c38_t16', exam: 'INSS', subject: 'INSS', title: 'Regime Geral (RGPS) e Segurados', status: 'nao_iniciado' },
+      { id: 'c38_t17', exam: 'Liberato', subject: 'Legislação', title: 'CF/88 - Arts. 205 a 214', status: 'nao_iniciado' },
+      { id: 'c38_t18', exam: 'Base Comum', subject: 'Raciocínio Lógico', title: 'Problemas aritmético/geométrico/matriciais - Raciocínio lógico', status: 'nao_iniciado' },
+      { id: 'c38_t19', exam: 'Base Comum', subject: 'Informática', title: 'Editor de texto (Word ou Writer)', status: 'nao_iniciado' },
+      { id: 'c38_t20', exam: 'Base Comum', subject: 'Português', title: 'Regência verbal e nominal', status: 'nao_iniciado' },
+      { id: 'c38_t21', exam: 'Liberato', subject: 'Legislação', title: 'Lei 14.498', status: 'nao_iniciado' },
+      { id: 'c38_t22', exam: 'Liberato', subject: 'Redação Oficial', title: 'Redação oficial (Manual da Presidência)', status: 'nao_iniciado' },
+      { id: 'c38_t23', exam: 'Base Comum', subject: 'Informática', title: 'Internet, navegação e computador em nuvem', status: 'nao_iniciado' },
+      { id: 'c38_t24', exam: 'Liberato', subject: 'Legislação', title: 'Lei 13.146', status: 'nao_iniciado' },
+      { id: 'c38_t25', exam: 'INSS', subject: 'INSS', title: 'Dependentes e Carências', status: 'nao_iniciado' },
+      { id: 'c38_t26', exam: 'Base Comum', subject: 'Português', title: 'Léxico', status: 'nao_iniciado' },
+      { id: 'c38_t27', exam: 'Base Comum', subject: 'Informática', title: 'Rede de computadores (noções básicas)', status: 'nao_iniciado' },
+      { id: 'c38_t28', exam: 'Liberato', subject: 'Legislação', title: 'CLT', status: 'nao_iniciado' },
+      { id: 'c38_t29', exam: 'BB', subject: 'Banco do Brasil', title: 'Atualidades do Mercado Financeiro', status: 'nao_iniciado' },
+      { id: 'c38_t30', exam: 'Base Comum', subject: 'Informática', title: 'Correio eletrônico', status: 'nao_iniciado' },
+      { id: 'c38_t31', exam: 'Base Comum', subject: 'Português', title: 'Coordenação e Subordinação', status: 'nao_iniciado' },
+      { id: 'c38_t32', exam: 'Liberato', subject: 'Legislação', title: 'Lei 12.288', status: 'nao_iniciado' },
+      { id: 'c38_t33', exam: 'Base Comum', subject: 'Raciocínio Lógico', title: 'Álgebra proporcional (implicância lógica e equivalência lógica)', status: 'nao_iniciado' },
+      { id: 'c38_t34', exam: 'Base Comum', subject: 'Informática', title: 'Apresentações eletrônicas (PowerPoint ou Impress)', status: 'nao_iniciado' },
+      { id: 'c38_t35', exam: 'INSS', subject: 'INSS', title: 'Principais Benefícios', status: 'nao_iniciado' },
+      { id: 'c38_t36', exam: 'Liberato', subject: 'Legislação', title: 'Lei 13.694', status: 'nao_iniciado' },
+      { id: 'c38_t37', exam: 'Base Comum', subject: 'Português', title: 'Relação morfossintática', status: 'nao_iniciado' },
+      { id: 'c38_t38', exam: 'Base Comum', subject: 'Informática', title: 'Recursos Digitais no ambiente de trabalho', status: 'nao_iniciado' },
+      { id: 'c38_poa1', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Lei Orgânica do Município de Porto Alegre', status: 'nao_iniciado' },
+      { id: 'c38_poa2', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Regimento Interno da Câmara Municipal de POA', status: 'nao_iniciado' },
+      { id: 'c38_poa3', exam: 'Câmara POA', subject: 'Legislação POA', title: 'Estatuto dos Funcionários Públicos de POA (LC 133/85)', status: 'nao_iniciado' }
+    ];
+
+    // =========================================================================
+    // ESTADO DA APLICAÇÃO
+    // =========================================================================
+    let appState = {
+      syllabusVersion: SYLLABUS_VERSION,
+      activeTab: 'ciclo',
+      cycleSubTab: 'fase1',
+      cycleCurrentIdx: { fase1: 0, fase2: 0 },
+      cycleCompletions: {},
+      plannerMonth: 0,
+      plannerSelectedDay: '2027-01-01',
+      plannerOnlyFilled: false,
+      plannerDays: {},
+      activeSubject: 'Português — Ortografia'
+    };
+
+    let topicsList = JSON.parse(JSON.stringify(DEFAULT_TOPICS));
+    let simuladosList = [];
+
+    // Estado volátil de UI
+    let activeTopicExamFilter = 'Todos';
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    // Estado do Cronômetro Pomodoro
+    const TIMER_MODES = { focus: 45 * 60, short: 10 * 60, long: 20 * 60 };
+    let timerMode = 'focus';
+    let timerSecondsLeft = TIMER_MODES.focus;
+    let timerRunning = false;
+    let timerInterval = null;
+    let timerEndTs = null;
+    let soundEnabled = true;
+    let wakeLockSentinel = null;
+
+    // Estado de Persistência Supabase
+    let supabaseClient = null;
+    let supabaseConfig = null;
+    let supabaseSaveTimeout = null;
+    let lastModifiedAt = 0;
+    let pendingSupabaseSync = false;
+    let isSupabasePushing = false;
+    let lastSupabaseSyncAt = 0;
+    let lastSupabaseDiag = {
+      level: 'idle',
+      title: 'Aguardando configuração',
+      message: 'Preencha a Project URL e a chave Anon/Publishable para ativar a sincronização automática.'
+    };
+    let supabaseAutoListenersBound = false;
+
+    // =========================================================================
+    // UTILITÁRIOS DE INTERFACE E CLIPBOARD
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const el = document.getElementById('toastEl');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3200);
+    }
+
+    function copyTextSafe(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(successMsg || 'Copiado!');
+          return true;
+        }
+      } catch (e) {}
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg || 'Copiado!'))
+          .catch(() => showToast('Não foi possível copiar automaticamente.'));
+        return true;
+      }
+      showToast('Selecione e copie manualmente o texto.');
+      return false;
+    }
+
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal(confirmed) {
+      document.getElementById('confirmModal').classList.add('hidden');
+      const cb = confirmCallback;
+      confirmCallback = null;
+      if (confirmed && typeof cb === 'function') {
+        cb();
+      }
+    }
+
+    function setSyncStatus(mode, label) {
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncText');
+      const badge = document.getElementById('settingsSyncBadge');
+      const desc = document.getElementById('settingsSyncDesc');
+      if (!dot || !text || !badge || !desc) return;
+
+      if (mode === 'supabase') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = label || 'Supabase';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        badge.textContent = 'Conectado ao Supabase';
+        desc.textContent = 'Seus dados estão sendo salvos automaticamente no seu banco Supabase e na memória do celular.';
+      } else if (mode === 'offline') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300';
+        text.textContent = label || 'Offline';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        badge.textContent = 'Offline (na fila)';
+        desc.textContent = 'Alterações salvas no celular. Assim que a internet voltar, serão enviadas ao Supabase automaticamente.';
+      } else if (mode === 'local') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = label || 'No celular';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        badge.textContent = 'Salvo no celular';
+        desc.textContent = 'Tudo que você marcar fica gravado automaticamente neste celular. Conecte ao Supabase abaixo para sincronizar na nuvem.';
+      } else if (mode === 'saving') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+        text.textContent = label || 'Salvando...';
+      } else if (mode === 'session') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300';
+        text.textContent = label || 'Temporário';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        badge.textContent = 'Modo Temporário';
+        desc.textContent = 'O navegador atual bloqueou o salvamento local. Conecte ao Supabase abaixo ou abra pelo GitHub Pages.';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        text.textContent = label || 'Erro DB';
+        badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        badge.textContent = 'Erro de conexão';
+        desc.textContent = 'Veja os detalhes no bloco Supabase abaixo para corrigir rapidamente.';
+      }
+    }
+
+    // =========================================================================
+    // PERSISTÊNCIA HÍBRIDA: LOCALSTORAGE + SUPABASE
+    // =========================================================================
+    function isLocalStorageAvailable() {
+      try {
+        const k = '__estudos2027_test__';
+        window.localStorage.setItem(k, '1');
+        window.localStorage.removeItem(k);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function formatClockTime(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function updateSupabaseDiagUI(level, title, message) {
+      if (level) {
+        lastSupabaseDiag = { level, title, message };
+      }
+      const box = document.getElementById('sbDiagBox');
+      const titleEl = document.getElementById('sbDiagTitle');
+      const timeEl = document.getElementById('sbDiagTime');
+      const msgEl = document.getElementById('sbDiagMsg');
+      if (!box || !titleEl || !msgEl) return;
+
+      const d = lastSupabaseDiag;
+      titleEl.textContent = d.title;
+      msgEl.textContent = d.message;
+      if (timeEl) {
+        timeEl.textContent = lastSupabaseSyncAt ? `Sync ${formatClockTime(lastSupabaseSyncAt)}` : '';
+      }
+
+      if (d.level === 'ok') {
+        box.className = 'bg-white border border-emerald-300 rounded-xl px-3 py-2 text-[11px] text-emerald-900 leading-relaxed';
+        titleEl.className = 'font-bold text-emerald-700';
+      } else if (d.level === 'warn') {
+        box.className = 'bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 text-[11px] text-amber-900 leading-relaxed';
+        titleEl.className = 'font-bold text-amber-800';
+      } else if (d.level === 'error') {
+        box.className = 'bg-rose-50 border border-rose-300 rounded-xl px-3 py-2 text-[11px] text-rose-900 leading-relaxed';
+        titleEl.className = 'font-bold text-rose-700';
+      } else {
+        box.className = 'bg-white/90 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] text-slate-600 leading-relaxed';
+        titleEl.className = 'font-bold text-slate-700';
+      }
+    }
+
+    function toggleSupabaseKeyVisibility() {
+      const input = document.getElementById('sbKeyInput');
+      const btn = document.getElementById('btnToggleSbKey');
+      if (!input || !btn) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Ocultar chave' : 'Mostrar chave';
+    }
+
+    function normalizeSupabaseConfig(rawUrl, rawKey, rawProfile) {
+      let url = String(rawUrl || '').replace(/\s+/g, '').replace(/\/+$/, '');
+      if (url && !/^https?:\/\//i.test(url)) {
+        url = 'https://' + url;
+      }
+      const key = String(rawKey || '').replace(/\s+/g, '');
+      const profileKey = String(rawProfile || '').trim() || DEFAULT_SUPABASE_PROFILE_KEY || 'estudos-2027-principal';
+      return { url, key, profileKey };
+    }
+
+    function describeSupabaseError(err) {
+      const code = String(err?.code || '');
+      const status = Number(err?.status || 0);
+      const rawMsg = String(err?.message || err || 'Erro desconhecido');
+      const lower = rawMsg.toLowerCase();
+
+      if (code === '42P01' || code === 'PGRST205' || lower.includes('could not find the table') || lower.includes('does not exist')) {
+        return 'A tabela estudos_2027_sync ainda não existe. Clique em "Copiar SQL", cole no SQL Editor do Supabase e clique em Run.';
+      }
+      if (code === '42501' || lower.includes('row-level security') || lower.includes('permission denied')) {
+        return `Permissão bloqueada pelo Supabase (${rawMsg}). Execute todo o SQL atualizado (incluindo os comandos GRANT e a policy) no SQL Editor.`;
+      }
+      if (status === 401 || lower.includes('invalid api key') || lower.includes('jwt') || lower.includes('apikey')) {
+        return 'Chave Anon / Publishable inválida. Copie a chave pública (Publishable key ou anon key) em Project Settings → API Keys no Supabase.';
+      }
+      if (lower.includes('failed to fetch') || lower.includes('networkerror') || lower.includes('load failed')) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          return 'Sem internet no momento. Seus dados continuam salvos no celular e serão enviados quando reconectar.';
+        }
+        return 'Não foi possível conectar ao servidor. Verifique sua internet e se a Project URL está certa (https://xxxx.supabase.co).';
+      }
+      return `Detalhe do banco: ${rawMsg}`;
+    }
+
+    function saveToLocalDevice(markAsEdited = false) {
+      if (markAsEdited) {
+        lastModifiedAt = Date.now();
+        if (supabaseConfig) {
+          pendingSupabaseSync = true;
+        }
+      }
+      if (!isLocalStorageAvailable()) return false;
+      try {
+        const payload = {
+          appState,
+          topicsList,
+          simuladosList,
+          updatedAt: lastModifiedAt,
+          pendingSupabaseSync
+        };
+        window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+        if (!supabaseConfig) {
+          setSyncStatus('local', 'No celular');
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadFromLocalDevice() {
+      if (!isLocalStorageAvailable()) return false;
+      try {
+        const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed.appState && typeof parsed.appState === 'object') {
+          appState = {
+            ...appState,
+            ...parsed.appState,
+            cycleCurrentIdx: { ...appState.cycleCurrentIdx, ...(parsed.appState.cycleCurrentIdx || {}) },
+            cycleCompletions: { ...(parsed.appState.cycleCompletions || {}) },
+            plannerDays: { ...(parsed.appState.plannerDays || {}) }
+          };
+        }
+        if (Array.isArray(parsed.topicsList) && parsed.topicsList.length > 0) {
+          topicsList = parsed.topicsList;
+        }
+        if (Array.isArray(parsed.simuladosList)) {
+          simuladosList = parsed.simuladosList;
+        }
+        lastModifiedAt = Number(parsed.updatedAt) || 0;
+        pendingSupabaseSync = Boolean(parsed.pendingSupabaseSync);
+        ensureSyllabusMigration(false);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /**
+     * Migra automaticamente perfis antigos para o conteúdo programático de 38 blocos,
+     * preservando qualquer assunto já estudado ou adicionado manualmente pelo usuário.
+     */
+    function ensureSyllabusMigration(shouldSyncCloud = false) {
+      if (appState.syllabusVersion === SYLLABUS_VERSION) return false;
+
+      const preservedUserTopics = Array.isArray(topicsList)
+        ? topicsList.filter(t => {
+            const isLegacyDefault = /^t_\d{2}$/.test(String(t.id || ''));
+            return !isLegacyDefault || t.status !== 'nao_iniciado';
+          })
+        : [];
+
+      const existingIds = new Set(preservedUserTopics.map(t => t.id));
+      const freshDefaults = DEFAULT_TOPICS
+        .filter(t => !existingIds.has(t.id))
+        .map(t => ({ ...t }));
+
+      topicsList = [...freshDefaults, ...preservedUserTopics];
+      appState.syllabusVersion = SYLLABUS_VERSION;
+      appState.cycleCurrentIdx.fase1 = 0;
+      if (!appState.activeSubject || appState.activeSubject === 'Língua Portuguesa') {
+        appState.activeSubject = 'Português — Ortografia';
+      }
+
+      if (shouldSyncCloud) {
+        persistAllData();
+      } else {
+        saveToLocalDevice(true);
+      }
+      return true;
+    }
+
+    function loadSupabaseConfig() {
+      let saved = null;
+      if (isLocalStorageAvailable()) {
+        try {
+          const raw = window.localStorage.getItem(SUPABASE_CONFIG_STORAGE_KEY);
+          if (raw) saved = JSON.parse(raw);
+        } catch (e) {}
+      }
+      const norm = normalizeSupabaseConfig(
+        saved?.url || DEFAULT_SUPABASE_URL || '',
+        saved?.key || DEFAULT_SUPABASE_ANON_KEY || '',
+        saved?.profileKey || DEFAULT_SUPABASE_PROFILE_KEY || 'estudos-2027-principal'
+      );
+      return norm.url && norm.key ? norm : null;
+    }
+
+    function fillSupabaseInputs() {
+      const cfg = loadSupabaseConfig();
+      const urlEl = document.getElementById('sbUrlInput');
+      const keyEl = document.getElementById('sbKeyInput');
+      const profEl = document.getElementById('sbProfileInput');
+      if (urlEl) urlEl.value = cfg?.url || DEFAULT_SUPABASE_URL || '';
+      if (keyEl) keyEl.value = cfg?.key || DEFAULT_SUPABASE_ANON_KEY || '';
+      if (profEl) profEl.value = cfg?.profileKey || DEFAULT_SUPABASE_PROFILE_KEY || 'estudos-2027-principal';
+      updateSupabaseDiagUI();
+    }
+
+    function ensureSupabaseClientInstance() {
+      if (!supabaseConfig) {
+        supabaseConfig = loadSupabaseConfig();
+      }
+      if (!supabaseConfig) return null;
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') return null;
+
+      if (!supabaseClient) {
+        supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.key, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false
+          }
+        });
+      }
+      return supabaseClient;
+    }
+
+    function bindSupabaseLifecycleListeners() {
+      if (supabaseAutoListenersBound) return;
+      supabaseAutoListenersBound = true;
+
+      window.addEventListener('online', () => {
+        if (!supabaseConfig) return;
+        if (pendingSupabaseSync) {
+          pushToSupabase(true);
+        } else {
+          pullFromSupabase(false);
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!supabaseConfig) return;
+        if (document.visibilityState === 'hidden') {
+          if (supabaseSaveTimeout || pendingSupabaseSync) {
+            pushToSupabase(true);
+          }
+        } else if (document.visibilityState === 'visible') {
+          if (pendingSupabaseSync) {
+            pushToSupabase(true);
+          } else {
+            pullFromSupabase(false);
+          }
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        if (supabaseConfig && (supabaseSaveTimeout || pendingSupabaseSync)) {
+          pushToSupabase(true);
+        }
+      });
+    }
+
+    function persistAllData() {
+      saveToLocalDevice(true);
+      if (supabaseConfig) {
+        scheduleSupabasePush();
+      }
+    }
+
+    function scheduleSupabasePush() {
+      if (!supabaseConfig) return;
+      if (supabaseSaveTimeout) clearTimeout(supabaseSaveTimeout);
+      setSyncStatus('saving', 'Salvando...');
+      supabaseSaveTimeout = setTimeout(() => {
+        supabaseSaveTimeout = null;
+        pushToSupabase(false);
+      }, 650);
+    }
+
+    async function pushToSupabase(showFeedback = false) {
+      if (supabaseSaveTimeout) {
+        clearTimeout(supabaseSaveTimeout);
+        supabaseSaveTimeout = null;
+      }
+
+      const client = ensureSupabaseClientInstance();
+      if (!client || !supabaseConfig) {
+        if (showFeedback) showToast('Configure a Project URL e a chave do Supabase primeiro.');
+        return false;
+      }
+
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        pendingSupabaseSync = true;
+        saveToLocalDevice(false);
+        setSyncStatus('offline', 'Offline');
+        updateSupabaseDiagUI('warn', 'Sem internet', 'Dados salvos no celular. Serão enviados ao Supabase assim que voltar a conexão.');
+        if (showFeedback) showToast('Sem internet agora. Ficou salvo no celular.');
+        return false;
+      }
+
+      if (isSupabasePushing) return false;
+      isSupabasePushing = true;
+
+      try {
+        setSyncStatus('saving', 'Enviando...');
+        if (!lastModifiedAt) lastModifiedAt = Date.now();
+        const payload = {
+          appState,
+          topicsList,
+          simuladosList,
+          updatedAt: lastModifiedAt
+        };
+
+        const { error } = await client
+          .from(SUPABASE_TABLE_NAME)
+          .upsert(
+            {
+              sync_key: supabaseConfig.profileKey,
+              payload,
+              updated_at: new Date(lastModifiedAt).toISOString()
+            },
+            { onConflict: 'sync_key' }
+          );
+
+        if (error) throw error;
+
+        pendingSupabaseSync = false;
+        lastSupabaseSyncAt = Date.now();
+        saveToLocalDevice(false);
+        setSyncStatus('supabase', 'Supabase');
+        updateSupabaseDiagUI(
+          'ok',
+          'Conectado e salvo no Supabase',
+          `Perfil "${supabaseConfig.profileKey}" sincronizado na nuvem.`
+        );
+        if (showFeedback) showToast('Dados enviados para o Supabase com sucesso!');
+        return true;
+      } catch (err) {
+        pendingSupabaseSync = true;
+        saveToLocalDevice(false);
+        const friendly = describeSupabaseError(err);
+        const isOfflineErr = typeof navigator !== 'undefined' && navigator.onLine === false;
+        setSyncStatus(isOfflineErr ? 'offline' : 'error', isOfflineErr ? 'Offline' : 'Erro DB');
+        updateSupabaseDiagUI(isOfflineErr ? 'warn' : 'error', 'Falha ao salvar no Supabase', friendly);
+        if (showFeedback) showToast('Erro ao salvar no Supabase. Veja detalhes em ⚙️.');
+        return false;
+      } finally {
+        isSupabasePushing = false;
+      }
+    }
+
+    async function pullFromSupabase(showFeedback = false) {
+      const client = ensureSupabaseClientInstance();
+      if (!client || !supabaseConfig) {
+        if (showFeedback) showToast('Configure a Project URL e a chave do Supabase primeiro.');
+        return false;
+      }
+
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        setSyncStatus('offline', 'Offline');
+        updateSupabaseDiagUI('warn', 'Sem internet', 'Não foi possível buscar da nuvem sem conexão.');
+        if (showFeedback) showToast('Você está offline no momento.');
+        return false;
+      }
+
+      try {
+        if (showFeedback) setSyncStatus('saving', 'Buscando...');
+        const { data, error } = await client
+          .from(SUPABASE_TABLE_NAME)
+          .select('payload, updated_at')
+          .eq('sync_key', supabaseConfig.profileKey)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data && data.payload) {
+          const remote = data.payload;
+          const remoteTs = Number(remote.updatedAt) || new Date(data.updated_at).getTime() || 0;
+
+          if (showFeedback || remoteTs > lastModifiedAt) {
+            if (remote.appState && typeof remote.appState === 'object') {
+              appState = {
+                ...appState,
+                ...remote.appState,
+                cycleCurrentIdx: { ...appState.cycleCurrentIdx, ...(remote.appState.cycleCurrentIdx || {}) },
+                cycleCompletions: { ...(remote.appState.cycleCompletions || {}) },
+                plannerDays: { ...(remote.appState.plannerDays || {}) }
+              };
+            }
+            if (Array.isArray(remote.topicsList) && remote.topicsList.length > 0) {
+              topicsList = remote.topicsList;
+            }
+            if (Array.isArray(remote.simuladosList)) {
+              simuladosList = remote.simuladosList;
+            }
+            lastModifiedAt = remoteTs || Date.now();
+            pendingSupabaseSync = false;
+            const migrated = ensureSyllabusMigration(false);
+            saveToLocalDevice(migrated);
+            renderAllViews();
+            if (migrated) {
+              await pushToSupabase(false);
+              return true;
+            }
+          } else if (lastModifiedAt > remoteTs) {
+            await pushToSupabase(false);
+            return true;
+          }
+
+          lastSupabaseSyncAt = Date.now();
+          setSyncStatus('supabase', 'Supabase');
+          updateSupabaseDiagUI(
+            'ok',
+            'Conectado ao Supabase',
+            `Perfil "${supabaseConfig.profileKey}" atualizado com a nuvem.`
+          );
+          if (showFeedback) showToast('Dados baixados da nuvem!');
+          return true;
+        } else {
+          const pushed = await pushToSupabase(false);
+          if (pushed && showFeedback) {
+            showToast('Perfil criado no Supabase e dados salvos!');
+          }
+          return pushed;
+        }
+      } catch (err) {
+        const friendly = describeSupabaseError(err);
+        const isOfflineErr = typeof navigator !== 'undefined' && navigator.onLine === false;
+        setSyncStatus(isOfflineErr ? 'offline' : 'error', isOfflineErr ? 'Offline' : 'Erro DB');
+        updateSupabaseDiagUI(isOfflineErr ? 'warn' : 'error', 'Falha na conexão com Supabase', friendly);
+        if (showFeedback) showToast('Erro ao conectar. Veja os detalhes no bloco Supabase.');
+        return false;
+      }
+    }
+
+    async function connectSupabaseFromUI() {
+      const urlVal = document.getElementById('sbUrlInput').value;
+      const keyVal = document.getElementById('sbKeyInput').value;
+      const profVal = document.getElementById('sbProfileInput').value;
+
+      const norm = normalizeSupabaseConfig(urlVal, keyVal, profVal);
+      if (!norm.url || !norm.key) {
+        updateSupabaseDiagUI('error', 'Campos incompletos', 'Informe a Project URL e a chave Anon / Publishable do seu projeto Supabase.');
+        showToast('Preencha a Project URL e a chave do Supabase.');
+        return;
+      }
+
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        updateSupabaseDiagUI('error', 'Biblioteca indisponível', 'Verifique sua internet e recarregue a página para carregar o cliente Supabase.');
+        showToast('Sem conexão para carregar o Supabase.');
+        return;
+      }
+
+      supabaseConfig = norm;
+      supabaseClient = null;
+      if (isLocalStorageAvailable()) {
+        try {
+          window.localStorage.setItem(SUPABASE_CONFIG_STORAGE_KEY, JSON.stringify(norm));
+        } catch (e) {}
+      }
+
+      fillSupabaseInputs();
+      bindSupabaseLifecycleListeners();
+      setSyncStatus('saving', 'Testando...');
+      updateSupabaseDiagUI('idle', 'Testando conexão...', 'Verificando acesso à tabela estudos_2027_sync no Supabase...');
+
+      const ok = await pullFromSupabase(false);
+      if (ok) {
+        showToast('Supabase conectado e sincronizado!');
+      }
+    }
+
+    function forcePushToSupabase() {
+      if (!supabaseConfig) {
+        connectSupabaseFromUI();
+        return;
+      }
+      lastModifiedAt = Date.now();
+      pushToSupabase(true);
+    }
+
+    function disconnectSupabase() {
+      supabaseConfig = null;
+      supabaseClient = null;
+      pendingSupabaseSync = false;
+      if (supabaseSaveTimeout) {
+        clearTimeout(supabaseSaveTimeout);
+        supabaseSaveTimeout = null;
+      }
+      if (isLocalStorageAvailable()) {
+        try {
+          window.localStorage.removeItem(SUPABASE_CONFIG_STORAGE_KEY);
+        } catch (e) {}
+      }
+      setSyncStatus(isLocalStorageAvailable() ? 'local' : 'session', isLocalStorageAvailable() ? 'No celular' : 'Temporário');
+      updateSupabaseDiagUI('idle', 'Desconectado', 'O app continua salvando normalmente na memória deste aparelho.');
+      showToast('Supabase desconectado.');
+    }
+
+    function copySupabaseSql() {
+      copyTextSafe(SUPABASE_SETUP_SQL, 'SQL copiado! Cole no SQL Editor do Supabase e clique em Run.');
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE AS 4 GUIAS
+    // =========================================================================
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      ['ciclo', 'pomodoro', 'conteudos', 'simulados'].forEach(id => {
+        const el = document.getElementById(`view-${id}`);
+        if (el) el.classList.toggle('hidden', id !== tabId);
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabId;
+        if (isCurrent) {
+          btn.className = 'nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-extrabold bg-brand-50 text-brand-800 transition active:scale-95';
+        } else {
+          btn.className = 'nav-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[11px] font-semibold text-slate-400 hover:text-slate-700 transition active:scale-95';
+        }
+      });
+
+      if (tabId === 'ciclo') renderCycleView();
+      if (tabId === 'pomodoro') renderPlannerView();
+      if (tabId === 'conteudos') renderTopicsView();
+      if (tabId === 'simulados') renderSimuladosView();
+      saveToLocalDevice(false);
+    }
+
+    // =========================================================================
+    // GUIA 1: CICLO DE ESTUDOS FLEXÍVEL
+    // =========================================================================
+    function setCycleSubTab(subTab) {
+      appState.cycleSubTab = subTab;
+      ['fase1', 'fase2', 'base'].forEach(id => {
+        const btn = document.getElementById(`cycleSub-${id}`);
+        if (!btn) return;
+        const active = id === subTab;
+        btn.className = active
+          ? 'py-2 px-2 rounded-xl text-[11px] font-extrabold bg-white text-brand-800 shadow-sm transition'
+          : 'py-2 px-2 rounded-xl text-[11px] font-bold text-slate-500 hover:text-slate-800 transition';
+      });
+
+      const phasePanel = document.getElementById('cyclePhasePanel');
+      const basePanel = document.getElementById('cycleBasePanel');
+      if (subTab === 'base') {
+        phasePanel.classList.add('hidden');
+        basePanel.classList.remove('hidden');
+      } else {
+        phasePanel.classList.remove('hidden');
+        basePanel.classList.add('hidden');
+        renderCycleView();
+      }
+      saveToLocalDevice(false);
+    }
+
+    function renderCycleView() {
+      const sub = appState.cycleSubTab === 'fase2' ? 'fase2' : 'fase1';
+      const data = CYCLE_DATA[sub];
+      const blocks = data.blocks;
+      const curIdx = (appState.cycleCurrentIdx[sub] || 0) % blocks.length;
+      const currentBlock = blocks[curIdx];
+
+      const counts = blocks.map(b => Number(appState.cycleCompletions[b.id] || 0));
+      const fullLaps = Math.min(...counts);
+      const doneInCurrentLap = counts.filter(c => c > fullLaps).length;
+      const lapPct = Math.round((doneInCurrentLap / blocks.length) * 100);
+
+      document.getElementById('cyclePhaseBadge').textContent = data.badge;
+      document.getElementById('cycleLapCounter').textContent = `Volta ${fullLaps + 1} (${doneInCurrentLap}/${blocks.length})`;
+      document.getElementById('nextBlockTitle').textContent = `Bloco ${currentBlock.num} — ${currentBlock.subject}`;
+
+      const topicEl = document.getElementById('nextBlockTopic');
+      if (topicEl) {
+        if (currentBlock.topic) {
+          topicEl.textContent = currentBlock.topic;
+          topicEl.classList.remove('hidden');
+        } else {
+          topicEl.textContent = '';
+          topicEl.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('nextBlockFocus').textContent = currentBlock.topic
+        ? `Dinâmica sugerida: ${currentBlock.focus}`
+        : currentBlock.focus;
+      document.getElementById('nextBlockMeta').textContent = `Bloco ${currentBlock.num} de ${blocks.length} • ${currentBlock.pomos} × 45 min`;
+
+      const barEl = document.getElementById('cycleLapProgressBar');
+      if (barEl) barEl.style.width = `${lapPct}%`;
+
+      document.getElementById('cycleListHeading').textContent = data.heading;
+      document.getElementById('cycleProgressSummary').textContent = `${fullLaps} ${fullLaps === 1 ? 'volta completa' : 'voltas completas'}`;
+
+      const listEl = document.getElementById('cycleBlocksList');
+      listEl.innerHTML = blocks.map((b, idx) => {
+        const doneCount = Number(appState.cycleCompletions[b.id] || 0);
+        const isNext = idx === curIdx;
+        const doneThisLap = doneCount > fullLaps;
+        return `
+          <div class="bg-white border ${isNext ? 'border-brand-500 ring-2 ring-brand-500/20' : (doneThisLap ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200')} rounded-2xl p-3.5 shadow-xs space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <span class="shrink-0 w-8 h-8 rounded-xl ${isNext ? 'bg-brand-700 text-white' : (doneThisLap ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700')} font-extrabold text-xs flex items-center justify-center">
+                  ${b.num}
+                </span>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h4 class="text-xs font-extrabold text-slate-900">${escapeHtml(b.subject)}</h4>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">${escapeHtml(b.tag)}</span>
+                  </div>
+                  ${b.topic ? `<p class="text-xs font-bold text-brand-800 mt-0.5 leading-snug">${escapeHtml(b.topic)}</p>` : ''}
+                  <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${b.topic ? `<strong class="text-slate-600">Dinâmica:</strong> ${escapeHtml(b.focus)}` : escapeHtml(b.focus)}</p>
+                </div>
+              </div>
+              <span class="shrink-0 text-[10px] font-extrabold px-2 py-1 rounded-lg ${doneThisLap ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                ${doneCount}×
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+              <span class="text-[11px] font-semibold text-slate-500">${b.pomos} × 45 min</span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="sendSpecificBlockToPomodoro('${sub}', ${idx})"
+                  class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition"
+                >
+                  Pomodoro
+                </button>
+                <button
+                  type="button"
+                  onclick="completeSpecificCycleBlock('${sub}', ${idx})"
+                  class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition"
+                >
+                  +1 Concluído
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function completeCurrentCycleBlock() {
+      const sub = appState.cycleSubTab === 'fase2' ? 'fase2' : 'fase1';
+      const idx = (appState.cycleCurrentIdx[sub] || 0) % CYCLE_DATA[sub].blocks.length;
+      completeSpecificCycleBlock(sub, idx);
+    }
+
+    function completeSpecificCycleBlock(sub, idx) {
+      const blocks = CYCLE_DATA[sub].blocks;
+      const b = blocks[idx];
+      if (!b) return;
+      appState.cycleCompletions[b.id] = Number(appState.cycleCompletions[b.id] || 0) + 1;
+      appState.cycleCurrentIdx[sub] = (idx + 1) % blocks.length;
+      persistAllData();
+      renderCycleView();
+      showToast(`Bloco ${b.num} (${b.subject}) concluído! Fila avançou.`);
+    }
+
+    function sendNextBlockToPomodoro() {
+      const sub = appState.cycleSubTab === 'fase2' ? 'fase2' : 'fase1';
+      const idx = (appState.cycleCurrentIdx[sub] || 0) % CYCLE_DATA[sub].blocks.length;
+      sendSpecificBlockToPomodoro(sub, idx);
+    }
+
+    function sendSpecificBlockToPomodoro(sub, idx) {
+      const b = CYCLE_DATA[sub].blocks[idx];
+      if (!b) return;
+      const label = b.topic ? `${b.subject} — ${b.topic}` : b.subject;
+      appState.activeSubject = label;
+      const input = document.getElementById('pomoActiveSubject');
+      if (input) input.value = label;
+      persistAllData();
+      switchTab('pomodoro');
+      showToast(`"${label}" carregado no Pomodoro!`);
+    }
+
+    function copyCyclePrompt() {
+      const text = document.getElementById('promptTextBox').textContent.trim();
+      copyTextSafe(text, 'Prompt copiado para a área de transferência!');
+    }
+
+    // =========================================================================
+    // GUIA 2: CRONÔMETRO POMODORO 45 MIN & PLANNER 2027
+    // =========================================================================
+    function setTimerMode(mode) {
+      stopTimerInterval();
+      timerMode = mode;
+      timerSecondsLeft = TIMER_MODES[mode];
+      updateTimerModeUI();
+      renderTimerDisplay();
+      const labels = {
+        focus: 'Pronto para iniciar 45 min de foco',
+        short: 'Pausa curta de 10 min para descansar',
+        long: 'Pausa longa de 20 min para recarregar'
+      };
+      document.getElementById('timerStatusLabel').textContent = labels[mode];
+    }
+
+    function updateTimerModeUI() {
+      ['focus', 'short', 'long'].forEach(m => {
+        const btn = document.getElementById(`pomoMode-${m}`);
+        if (!btn) return;
+        btn.className = m === timerMode
+          ? 'py-2 rounded-xl text-[11px] font-extrabold bg-white text-brand-800 shadow-sm transition'
+          : 'py-2 rounded-xl text-[11px] font-bold text-slate-500 transition';
+      });
+    }
+
+    function renderTimerDisplay() {
+      const mins = Math.floor(timerSecondsLeft / 60);
+      const secs = timerSecondsLeft % 60;
+      document.getElementById('timerDisplay').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const total = TIMER_MODES[timerMode];
+      const pct = Math.min(100, Math.max(0, ((total - timerSecondsLeft) / total) * 100));
+      document.getElementById('timerProgressBar').style.width = `${pct}%`;
+
+      const btn = document.getElementById('btnTimerStartPause');
+      if (timerRunning) {
+        btn.textContent = 'Pausar';
+        btn.className = 'col-span-2 bg-amber-500 hover:bg-amber-600 active:scale-95 transition text-white font-extrabold text-sm py-3 rounded-2xl shadow-sm';
+      } else {
+        btn.textContent = timerSecondsLeft < total ? 'Continuar' : (timerMode === 'focus' ? 'Iniciar 45 min' : 'Iniciar Pausa');
+        btn.className = 'col-span-2 bg-brand-700 hover:bg-brand-800 active:scale-95 transition text-white font-extrabold text-sm py-3 rounded-2xl shadow-sm';
+      }
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        }
+      } catch (e) {}
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {}
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerRunning = false;
+      timerEndTs = null;
+      releaseWakeLock();
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        stopTimerInterval();
+        document.getElementById('timerStatusLabel').textContent = 'Cronômetro pausado';
+        renderTimerDisplay();
+        return;
+      }
+
+      if (soundEnabled && window.Tone && Tone.context && Tone.context.state !== 'running') {
+        try { Tone.start(); } catch (e) {}
+      }
+
+      timerRunning = true;
+      timerEndTs = Date.now() + timerSecondsLeft * 1000;
+      document.getElementById('timerStatusLabel').textContent = timerMode === 'focus' ? 'Foco total! Mantenha o ritmo.' : 'Aproveite sua pausa.';
+      requestWakeLock();
+      renderTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        const remaining = Math.max(0, Math.round((timerEndTs - Date.now()) / 1000));
+        timerSecondsLeft = remaining;
+        renderTimerDisplay();
+        if (remaining <= 0) {
+          handleTimerFinish();
+        }
+      }, 500);
+    }
+
+    function resetTimer() {
+      stopTimerInterval();
+      timerSecondsLeft = TIMER_MODES[timerMode];
+      document.getElementById('timerStatusLabel').textContent = 'Cronômetro reiniciado';
+      renderTimerDisplay();
+    }
+
+    function playCompletionSound() {
+      if (!soundEnabled || !window.Tone) return;
+      try {
+        const synth = new Tone.Synth().toDestination();
+        const now = Tone.now();
+        synth.triggerAttackRelease('C5', '8n', now);
+        synth.triggerAttackRelease('E5', '8n', now + 0.16);
+        synth.triggerAttackRelease('G5', '4n', now + 0.32);
+      } catch (e) {}
+    }
+
+    function handleTimerFinish() {
+      stopTimerInterval();
+      playCompletionSound();
+      if (timerMode === 'focus') {
+        markNextPomodoroOnSelectedDay(true);
+        document.getElementById('timerStatusLabel').textContent = '45 min concluídos! Hora de uma pausa de 10 min.';
+        timerMode = 'short';
+        timerSecondsLeft = TIMER_MODES.short;
+      } else {
+        showToast('Pausa concluída! Pronto para mais 45 min.');
+        document.getElementById('timerStatusLabel').textContent = 'Pausa concluída! Pronto para focar.';
+        timerMode = 'focus';
+        timerSecondsLeft = TIMER_MODES.focus;
+      }
+      updateTimerModeUI();
+      renderTimerDisplay();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btnSoundToggle');
+      btn.textContent = soundEnabled ? 'Som: ON' : 'Som: OFF';
+      showToast(soundEnabled ? 'Aviso sonoro ativado.' : 'Aviso sonoro silenciado.');
+    }
+
+    function updateActiveSubject(val) {
+      appState.activeSubject = val;
+      saveToLocalDevice(false);
+    }
+
+    function getDayRecord(dateKey) {
+      const existing = appState.plannerDays[dateKey];
+      if (existing) {
+        return {
+          pomos: Array.isArray(existing.pomos) && existing.pomos.length === 4 ? existing.pomos : [false, false, false, false],
+          subject: existing.subject || '',
+          questions: existing.questions ?? '',
+          hits: existing.hits ?? ''
+        };
+      }
+      return { pomos: [false, false, false, false], subject: '', questions: '', hits: '' };
+    }
+
+    function ensureDayRecord(dateKey) {
+      if (!appState.plannerDays[dateKey]) {
+        appState.plannerDays[dateKey] = { pomos: [false, false, false, false], subject: '', questions: '', hits: '' };
+      }
+      return appState.plannerDays[dateKey];
+    }
+
+    function markNextPomodoroOnSelectedDay(fromTimer = false) {
+      const key = appState.plannerSelectedDay || `2027-${String(appState.plannerMonth + 1).padStart(2, '0')}-01`;
+      const rec = ensureDayRecord(key);
+      const nextSlot = rec.pomos.findIndex(v => !v);
+      if (nextSlot === -1) {
+        showToast(`Os 4 Pomodoros de ${key.slice(8, 10)}/${key.slice(5, 7)} já estão marcados!`);
+        return;
+      }
+      rec.pomos[nextSlot] = true;
+      if (!rec.subject && appState.activeSubject) {
+        rec.subject = appState.activeSubject;
+      }
+      persistAllData();
+      renderPlannerView();
+      showToast(fromTimer
+        ? `Pomodoro ${nextSlot + 1}/4 concluído e salvo em ${key.slice(8, 10)}/${key.slice(5, 7)}!`
+        : `Check ${nextSlot + 1}/4 marcado no dia ${key.slice(8, 10)}/${key.slice(5, 7)}!`
+      );
+    }
+
+    function initMonthDropdown() {
+      const select = document.getElementById('plannerMonthSelect');
+      if (!select) return;
+      select.innerHTML = MONTHS_2027.map((m, i) => `<option value="${i}">${m.short}</option>`).join('');
+      select.value = String(appState.plannerMonth);
+    }
+
+    function changePlannerMonth(delta) {
+      const next = Math.min(11, Math.max(0, appState.plannerMonth + delta));
+      selectPlannerMonth(next);
+    }
+
+    function selectPlannerMonth(monthIdx) {
+      appState.plannerMonth = monthIdx;
+      const monthStr = String(monthIdx + 1).padStart(2, '0');
+      if (!appState.plannerSelectedDay || !appState.plannerSelectedDay.startsWith(`2027-${monthStr}`)) {
+        appState.plannerSelectedDay = `2027-${monthStr}-01`;
+      }
+      const select = document.getElementById('plannerMonthSelect');
+      if (select) select.value = String(monthIdx);
+      renderPlannerView();
+      saveToLocalDevice(false);
+    }
+
+    function togglePlannerOnlyFilled() {
+      appState.plannerOnlyFilled = !appState.plannerOnlyFilled;
+      renderPlannerView();
+      saveToLocalDevice(false);
+    }
+
+    function selectPlannerDay(dateKey) {
+      appState.plannerSelectedDay = dateKey;
+      renderPlannerView();
+      saveToLocalDevice(false);
+    }
+
+    function toggleDayPomodoro(dateKey, slotIdx) {
+      appState.plannerSelectedDay = dateKey;
+      const rec = ensureDayRecord(dateKey);
+      rec.pomos[slotIdx] = !rec.pomos[slotIdx];
+      if (rec.pomos[slotIdx] && !rec.subject && appState.activeSubject) {
+        rec.subject = appState.activeSubject;
+      }
+      persistAllData();
+      renderPlannerView();
+    }
+
+    function updateDayField(dateKey, field, value) {
+      appState.plannerSelectedDay = dateKey;
+      const rec = ensureDayRecord(dateKey);
+      rec[field] = value;
+      persistAllData();
+      updateMonthSummaryStats();
+      updateSingleDayPctBadge(dateKey);
+    }
+
+    function updateSingleDayPctBadge(dateKey) {
+      const badge = document.getElementById(`pct-${dateKey}`);
+      if (!badge) return;
+      const rec = getDayRecord(dateKey);
+      const q = Number(rec.questions);
+      const h = Number(rec.hits);
+      if (q > 0 && rec.hits !== '') {
+        const pct = Math.min(100, Math.round((h / q) * 100));
+        badge.textContent = `${pct}%`;
+        badge.className = pct >= 80
+          ? 'text-[11px] font-extrabold px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800'
+          : (pct >= 60
+            ? 'text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-100 text-amber-800'
+            : 'text-[11px] font-extrabold px-2 py-1 rounded-lg bg-rose-100 text-rose-800');
+      } else {
+        badge.textContent = '—';
+        badge.className = 'text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 text-slate-400';
+      }
+    }
+
+    function updateMonthSummaryStats() {
+      const m = appState.plannerMonth;
+      const daysInMonth = new Date(2027, m + 1, 0).getDate();
+      const monthStr = String(m + 1).padStart(2, '0');
+      let totalPomos = 0;
+      let totalQ = 0;
+      let totalH = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `2027-${monthStr}-${String(d).padStart(2, '0')}`;
+        const rec = appState.plannerDays[key];
+        if (!rec) continue;
+        if (Array.isArray(rec.pomos)) {
+          totalPomos += rec.pomos.filter(Boolean).length;
+        }
+        const q = Number(rec.questions) || 0;
+        const h = Number(rec.hits) || 0;
+        if (q > 0) {
+          totalQ += q;
+          totalH += Math.min(h, q);
+        }
+      }
+
+      const totalMinutes = totalPomos * 45;
+      const hours = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      document.getElementById('monthStatPomos').textContent = String(totalPomos);
+      document.getElementById('monthStatHours').textContent = `${hours}h ${String(mins).padStart(2, '0')}m`;
+      document.getElementById('monthStatQuestions').textContent = String(totalQ);
+      document.getElementById('monthStatHits').textContent = `${totalH} acertos`;
+      document.getElementById('monthStatPct').textContent = totalQ > 0 ? `${Math.round((totalH / totalQ) * 100)}%` : '—';
+    }
+
+    function renderPlannerView() {
+      const m = appState.plannerMonth;
+      const monthInfo = MONTHS_2027[m];
+      document.getElementById('plannerPhaseNote').textContent = monthInfo.phase;
+      document.getElementById('plannerMonthSelect').value = String(m);
+
+      const onlyBtn = document.getElementById('btnPlannerOnlyFilled');
+      onlyBtn.textContent = appState.plannerOnlyFilled ? 'Ver todos os dias' : 'Só preenchidos';
+
+      const subjInput = document.getElementById('pomoActiveSubject');
+      if (subjInput && document.activeElement !== subjInput) {
+        subjInput.value = appState.activeSubject || '';
+      }
+
+      updateMonthSummaryStats();
+
+      const daysInMonth = new Date(2027, m + 1, 0).getDate();
+      const monthStr = String(m + 1).padStart(2, '0');
+      const listEl = document.getElementById('plannerDaysList');
+      let html = '';
+      let renderedCount = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(2027, m, d);
+        const weekday = WEEKDAYS_PT[dateObj.getDay()];
+        const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+        const key = `2027-${monthStr}-${String(d).padStart(2, '0')}`;
+        const rec = getDayRecord(key);
+        const hasActivity = rec.pomos.some(Boolean) || rec.subject.trim() !== '' || String(rec.questions) !== '';
+
+        if (appState.plannerOnlyFilled && !hasActivity) continue;
+        renderedCount++;
+
+        const isSelected = appState.plannerSelectedDay === key;
+        const q = Number(rec.questions);
+        const h = Number(rec.hits);
+        let pctText = '—';
+        let pctClass = 'text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 text-slate-400';
+        if (q > 0 && rec.hits !== '') {
+          const pct = Math.min(100, Math.round((h / q) * 100));
+          pctText = `${pct}%`;
+          pctClass = pct >= 80
+            ? 'text-[11px] font-extrabold px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800'
+            : (pct >= 60
+              ? 'text-[11px] font-extrabold px-2 py-1 rounded-lg bg-amber-100 text-amber-800'
+              : 'text-[11px] font-extrabold px-2 py-1 rounded-lg bg-rose-100 text-rose-800');
+        }
+
+        const pomoBtns = rec.pomos.map((checked, idx) => `
+          <button
+            type="button"
+            onclick="toggleDayPomodoro('${key}', ${idx})"
+            class="h-9 rounded-xl font-extrabold text-[11px] border transition active:scale-95 flex items-center justify-center gap-1 ${
+              checked
+                ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
+                : 'bg-white border-slate-200 text-slate-500 hover:border-emerald-400'
+            }"
+            title="Ciclo Pomodoro ${idx + 1} (45 minutos)"
+          >
+            ${checked ? '✓ 45m' : `${idx + 1}º`}
+          </button>
+        `).join('');
+
+        html += `
+          <div class="rounded-2xl border p-3 space-y-2 transition ${
+            isSelected
+              ? 'bg-brand-50/50 border-brand-500 ring-1 ring-brand-500/30'
+              : (isWeekend ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-200')
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onclick="selectPlannerDay('${key}')"
+                class="flex items-center gap-2 text-left"
+              >
+                <span class="px-2 py-1 rounded-lg text-[11px] font-extrabold ${
+                  isSelected ? 'bg-brand-700 text-white' : (isWeekend ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-800')
+                }">
+                  ${String(d).padStart(2, '0')} ${weekday}
+                </span>
+                ${isSelected ? '<span class="text-[10px] font-bold text-brand-700">• Dia ativo</span>' : ''}
+              </button>
+              <span id="pct-${key}" class="${pctClass}">${pctText}</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5">
+              ${pomoBtns}
+            </div>
+
+            <div class="grid grid-cols-12 gap-1.5">
+              <input
+                type="text"
+                value="${escapeHtml(rec.subject)}"
+                placeholder="Disciplina / bloco..."
+                onchange="updateDayField('${key}', 'subject', this.value)"
+                class="col-span-6 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-[11px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+              <input
+                type="number"
+                min="0"
+                inputmode="numeric"
+                value="${escapeHtml(rec.questions)}"
+                placeholder="Quest."
+                oninput="updateDayField('${key}', 'questions', this.value)"
+                class="col-span-3 bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+              <input
+                type="number"
+                min="0"
+                inputmode="numeric"
+                value="${escapeHtml(rec.hits)}"
+                placeholder="Acertos"
+                oninput="updateDayField('${key}', 'hits', this.value)"
+                class="col-span-3 bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-[11px] text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </div>
+          </div>
+        `;
+      }
+
+      if (renderedCount === 0) {
+        html = `
+          <div class="text-center py-8 bg-slate-50 border border-dashed border-slate-300 rounded-2xl space-y-2">
+            <p class="text-xs font-bold text-slate-600">Nenhum dia preenchido em ${monthInfo.name}.</p>
+            <button type="button" onclick="togglePlannerOnlyFilled()" class="text-xs font-bold text-brand-700 underline">
+              Mostrar todos os dias do mês
+            </button>
+          </div>
+        `;
+      }
+
+      listEl.innerHTML = html;
+    }
+
+    // =========================================================================
+    // GUIA 3: FASE DOS CONTEÚDOS (EDITAL)
+    // =========================================================================
+    const TOPIC_EXAMS = ['Todos', 'Base Comum', 'Liberato', 'BB', 'INSS', 'Câmara POA'];
+
+    function renderTopicsView() {
+      const filterWrap = document.getElementById('topicExamFilters');
+      filterWrap.innerHTML = TOPIC_EXAMS.map(ex => {
+        const active = activeTopicExamFilter === ex;
+        return `
+          <button
+            type="button"
+            onclick="setTopicExamFilter('${ex}')"
+            class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition active:scale-95 ${
+              active
+                ? 'bg-brand-700 border-brand-700 text-white shadow-xs'
+                : 'bg-white border-slate-200 text-slate-600'
+            }"
+          >
+            ${ex}
+          </button>
+        `;
+      }).join('');
+
+      const total = topicsList.length || 1;
+      const cNao = topicsList.filter(t => t.status === 'nao_iniciado').length;
+      const cLei = topicsList.filter(t => t.status === 'leitura').length;
+      const cApr = topicsList.filter(t => t.status === 'aprofundamento').length;
+      const cDom = topicsList.filter(t => t.status === 'dominado').length;
+
+      document.getElementById('cntNaoIniciado').textContent = String(cNao);
+      document.getElementById('cntLeitura').textContent = String(cLei);
+      document.getElementById('cntAprof').textContent = String(cApr);
+      document.getElementById('cntDominado').textContent = String(cDom);
+
+      document.getElementById('barDominado').style.width = `${(cDom / total) * 100}%`;
+      document.getElementById('barAprof').style.width = `${(cApr / total) * 100}%`;
+      document.getElementById('barLeitura').style.width = `${(cLei / total) * 100}%`;
+
+      renderTopicsList();
+    }
+
+    function setTopicExamFilter(exam) {
+      activeTopicExamFilter = exam;
+      renderTopicsView();
+    }
+
+    function renderTopicsList() {
+      const search = (document.getElementById('topicSearchInput')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('topicStatusFilter')?.value || 'all';
+      const container = document.getElementById('topicsListContainer');
+
+      const filtered = topicsList.filter(t => {
+        if (activeTopicExamFilter !== 'Todos' && t.exam !== activeTopicExamFilter) return false;
+        if (statusFilter !== 'all' && t.status !== statusFilter) return false;
+        if (search && !`${t.subject} ${t.title} ${t.exam}`.toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-xs text-slate-500">
+            Nenhum assunto encontrado para este filtro.
+          </div>
+        `;
+        return;
+      }
+
+      const phases = [
+        { id: 'nao_iniciado', label: 'Pendente', activeCls: 'bg-slate-700 text-white border-slate-700' },
+        { id: 'leitura', label: 'Leitura', activeCls: 'bg-sky-600 text-white border-sky-600' },
+        { id: 'aprofundamento', label: 'Aprofund.', activeCls: 'bg-amber-500 text-white border-amber-500' },
+        { id: 'dominado', label: 'Dominado', activeCls: 'bg-emerald-600 text-white border-emerald-600' }
+      ];
+
+      container.innerHTML = filtered.map(t => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">${escapeHtml(t.exam)}</span>
+                <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(t.subject)}</span>
+              </div>
+              <h4 class="text-xs font-extrabold text-slate-900 mt-1 leading-snug">${escapeHtml(t.title)}</h4>
+            </div>
+            <button
+              type="button"
+              onclick="confirmDeleteTopic('${t.id}')"
+              aria-label="Remover assunto"
+              class="shrink-0 text-slate-300 hover:text-rose-500 text-base font-bold px-1"
+            >
+              &times;
+            </button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1">
+            ${phases.map(p => `
+              <button
+                type="button"
+                onclick="setTopicStatus('${t.id}', '${p.id}')"
+                class="py-1.5 px-1 rounded-xl text-[10px] font-bold border transition active:scale-95 ${
+                  t.status === p.id ? p.activeCls : 'bg-slate-50 border-slate-200 text-slate-500'
+                }"
+              >
+                ${p.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setTopicStatus(topicId, newStatus) {
+      const item = topicsList.find(t => t.id === topicId);
+      if (!item) return;
+      item.status = newStatus;
+      persistAllData();
+      renderTopicsView();
+    }
+
+    function openNewTopicSheet() {
+      document.getElementById('newTopicSubject').value = '';
+      document.getElementById('newTopicTitle').value = '';
+      document.getElementById('newTopicStatus').value = 'nao_iniciado';
+      document.getElementById('newTopicSheet').classList.remove('hidden');
+    }
+
+    function closeNewTopicSheet() {
+      document.getElementById('newTopicSheet').classList.add('hidden');
+    }
+
+    function addNewTopic() {
+      const exam = document.getElementById('newTopicExam').value;
+      const subject = document.getElementById('newTopicSubject').value.trim() || 'Específicos';
+      const title = document.getElementById('newTopicTitle').value.trim();
+      const status = document.getElementById('newTopicStatus').value;
+
+      if (!title) {
+        showToast('Digite o nome do assunto antes de salvar.');
+        return;
+      }
+
+      topicsList.unshift({
+        id: 't_' + Date.now(),
+        exam,
+        subject,
+        title,
+        status
+      });
+
+      persistAllData();
+      closeNewTopicSheet();
+      renderTopicsView();
+      showToast('Assunto adicionado ao edital!');
+    }
+
+    function confirmDeleteTopic(topicId) {
+      const item = topicsList.find(t => t.id === topicId);
+      if (!item) return;
+      openConfirmModal('Excluir assunto?', `Deseja remover "${item.title}" da sua lista de conteúdos?`, () => {
+        topicsList = topicsList.filter(t => t.id !== topicId);
+        persistAllData();
+        renderTopicsView();
+        showToast('Assunto removido.');
+      });
+    }
+
+    // =========================================================================
+    // GUIA 4: ACOMPANHAMENTO DE SIMULADOS
+    // =========================================================================
+    function openNewSimuladoSheet() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('simDate').value = today;
+      document.getElementById('simTitle').value = '';
+      document.getElementById('simTotal').value = '40';
+      document.getElementById('simHits').value = '';
+      document.getElementById('simDuration').value = '';
+      document.getElementById('simNotes').value = '';
+      document.getElementById('newSimuladoSheet').classList.remove('hidden');
+    }
+
+    function closeNewSimuladoSheet() {
+      document.getElementById('newSimuladoSheet').classList.add('hidden');
+    }
+
+    function addNewSimulado() {
+      const date = document.getElementById('simDate').value || new Date().toISOString().slice(0, 10);
+      const exam = document.getElementById('simExam').value;
+      const title = document.getElementById('simTitle').value.trim() || `Simulado ${exam}`;
+      const total = Number(document.getElementById('simTotal').value);
+      const hits = Number(document.getElementById('simHits').value);
+      const duration = document.getElementById('simDuration').value.trim();
+      const notes = document.getElementById('simNotes').value.trim();
+
+      if (!total || total <= 0 || isNaN(hits) || hits < 0 || hits > total) {
+        showToast('Verifique o total de questões e o número de acertos.');
+        return;
+      }
+
+      simuladosList.push({
+        id: 'sim_' + Date.now(),
+        date,
+        exam,
+        title,
+        total,
+        hits,
+        pct: Math.round((hits / total) * 100),
+        duration,
+        notes
+      });
+
+      simuladosList.sort((a, b) => a.date.localeCompare(b.date));
+      persistAllData();
+      closeNewSimuladoSheet();
+      renderSimuladosView();
+      showToast('Simulado registrado com sucesso!');
+    }
+
+    function confirmDeleteSimulado(simId) {
+      const item = simuladosList.find(s => s.id === simId);
+      if (!item) return;
+      openConfirmModal('Excluir simulado?', `Deseja apagar o registro "${item.title}"?`, () => {
+        simuladosList = simuladosList.filter(s => s.id !== simId);
+        persistAllData();
+        renderSimuladosView();
+        showToast('Simulado removido.');
+      });
+    }
+
+    function renderSimuladosView() {
+      const count = simuladosList.length;
+      document.getElementById('simKpiTotal').textContent = String(count);
+
+      if (count > 0) {
+        const avg = Math.round(simuladosList.reduce((acc, s) => acc + s.pct, 0) / count);
+        const best = Math.max(...simuladosList.map(s => s.pct));
+        document.getElementById('simKpiAvg').textContent = `${avg}%`;
+        document.getElementById('simKpiBest').textContent = `${best}%`;
+      } else {
+        document.getElementById('simKpiAvg').textContent = '—';
+        document.getElementById('simKpiBest').textContent = '—';
+      }
+
+      // Gráfico SVG responsivo com linha de meta 80%
+      const chartBox = document.getElementById('simChartContainer');
+      if (count === 0) {
+        chartBox.innerHTML = `<p class="text-[11px] text-slate-400 text-center px-4">Registre seu primeiro simulado tocando em <strong>+ Simulado</strong> para visualizar sua curva de evolução.</p>`;
+      } else {
+        const w = 320;
+        const h = 128;
+        const padL = 26;
+        const padR = 14;
+        const padT = 14;
+        const padB = 22;
+        const innerW = w - padL - padR;
+        const innerH = h - padT - padB;
+        const yForPct = p => padT + innerH - (Math.max(0, Math.min(100, p)) / 100) * innerH;
+
+        const pts = simuladosList.map((s, i) => {
+          const x = count === 1 ? padL + innerW / 2 : padL + (i / (count - 1)) * innerW;
+          const y = yForPct(s.pct);
+          return { x, y, pct: s.pct, label: s.date.slice(5).split('-').reverse().join('/') };
+        });
+
+        const polyPoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const metaY = yForPct(80).toFixed(1);
+
+        chartBox.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+            <line x1="${padL}" y1="${yForPct(100)}" x2="${w - padR}" y2="${yForPct(100)}" stroke="#e2e8f0" stroke-width="1" />
+            <line x1="${padL}" y1="${yForPct(50)}" x2="${w - padR}" y2="${yForPct(50)}" stroke="#e2e8f0" stroke-width="1" />
+            <line x1="${padL}" y1="${yForPct(0)}" x2="${w - padR}" y2="${yForPct(0)}" stroke="#cbd5e1" stroke-width="1" />
+            <line x1="${padL}" y1="${metaY}" x2="${w - padR}" y2="${metaY}" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3" />
+            <text x="${padL - 4}" y="${yForPct(100) + 3}" text-anchor="end" font-size="8" fill="#94a3b8">100</text>
+            <text x="${padL - 4}" y="${metaY}" text-anchor="end" font-size="8" font-weight="700" fill="#059669">80</text>
+            <text x="${padL - 4}" y="${yForPct(0) + 3}" text-anchor="end" font-size="8" fill="#94a3b8">0</text>
+            ${count > 1 ? `<polyline fill="none" stroke="#0f4c5c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />` : ''}
+            ${pts.map(p => `
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${p.pct >= 80 ? '#10b981' : '#0f4c5c'}" stroke="#ffffff" stroke-width="1.5" />
+              <text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">${p.pct}%</text>
+              <text x="${p.x.toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="8" fill="#64748b">${p.label}</text>
+            `).join('')}
+          </svg>
+        `;
+      }
+
+      const listEl = document.getElementById('simuladosListContainer');
+      if (count === 0) {
+        listEl.innerHTML = '';
+        return;
+      }
+
+      listEl.innerHTML = [...simuladosList].reverse().map(s => {
+        const badgeCls = s.pct >= 80
+          ? 'bg-emerald-100 text-emerald-800'
+          : (s.pct >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+        const datePt = s.date.split('-').reverse().join('/');
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">${escapeHtml(s.exam)}</span>
+                  <span class="text-[10px] font-semibold text-slate-400">${datePt}${s.duration ? ` • ${escapeHtml(s.duration)}` : ''}</span>
+                </div>
+                <h4 class="text-xs font-extrabold text-slate-900 mt-1">${escapeHtml(s.title)}</h4>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl ${badgeCls}">${s.pct}%</span>
+                <button
+                  type="button"
+                  onclick="confirmDeleteSimulado('${s.id}')"
+                  aria-label="Remover simulado"
+                  class="text-slate-300 hover:text-rose-500 text-base font-bold px-1"
+                >
+                  &times;
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-600 bg-slate-50 rounded-xl px-2.5 py-1.5">
+              <span>Acertos: <strong class="text-slate-800">${s.hits} / ${s.total}</strong></span>
+              <span>Erros: <strong class="text-rose-600">${s.total - s.hits}</strong></span>
+            </div>
+            ${s.notes ? `<p class="text-[11px] text-slate-600 leading-relaxed border-l-2 border-brand-500 pl-2.5">${escapeHtml(s.notes)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // CONFIGURAÇÕES, BACKUP JSON & ARQUIVOS OFICIAIS PWA (CHROME NATIVO)
+    // =========================================================================
+    function openSettingsSheet() {
+      fillSupabaseInputs();
+      checkPwaReadiness();
+      document.getElementById('settingsSheet').classList.remove('hidden');
+    }
+
+    function closeSettingsSheet() {
+      document.getElementById('settingsSheet').classList.add('hidden');
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        appState,
+        topicsList,
+        simuladosList,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      triggerFileDownload(blob, `estudos-2027-backup-${new Date().toISOString().slice(0, 10)}.json`);
+      showToast('Backup baixado com sucesso!');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (parsed.appState) {
+            appState = {
+              ...appState,
+              ...parsed.appState,
+              cycleCurrentIdx: { ...appState.cycleCurrentIdx, ...(parsed.appState.cycleCurrentIdx || {}) },
+              cycleCompletions: { ...(parsed.appState.cycleCompletions || {}) },
+              plannerDays: { ...(parsed.appState.plannerDays || {}) }
+            };
+          }
+          if (Array.isArray(parsed.topicsList)) topicsList = parsed.topicsList;
+          if (Array.isArray(parsed.simuladosList)) simuladosList = parsed.simuladosList;
+          persistAllData();
+          renderAllViews();
+          showToast('Backup restaurado com sucesso!');
+        } catch (e) {
+          showToast('Arquivo de backup inválido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // PWA OFICIAL PARA SUGESTÃO AUTOMÁTICA DO CHROME (WebAPK)
+    // =========================================================================
+    function getManifestJsonString() {
+      const manifestObj = {
+        id: './',
+        name: 'Estudos 2027 — Guia Interativo',
+        short_name: 'Estudos 2027',
+        description: 'Ciclo de estudos flexível, Pomodoro 45 min, domínio de conteúdo e simulados.',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#f8fafc',
+        theme_color: '#0b323d',
+        icons: [
+          { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      return JSON.stringify(manifestObj, null, 2);
+    }
+
+    function getServiceWorkerJsString() {
+      return `const CACHE_NAME = 'estudos-2027-v2';
+const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+  );
+});
+`;
+    }
+
+    function createAppIconPngBlob(size) {
+      return new Promise((resolve, reject) => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          const grad = ctx.createLinearGradient(0, 0, size, size);
+          grad.addColorStop(0, '#0b323d');
+          grad.addColorStop(1, '#16748a');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, size, size);
+
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = size * 0.08;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size * 0.31, -Math.PI * 0.65, Math.PI * 1.15);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = size * 0.08;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(size / 2, size * 0.31);
+          ctx.lineTo(size / 2, size / 2);
+          ctx.lineTo(size * 0.63, size * 0.58);
+          ctx.stroke();
+
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('Falha ao gerar PNG'));
+          }, 'image/png');
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    /**
+     * Calcula CRC-32 (IEEE 802.3) para empacotamento ZIP sem dependências externas.
+     */
+    function computeCrc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let b = 0; b < 8; b++) {
+          crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+        }
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    /**
+     * Gera um arquivo ZIP válido (método STORE) diretamente no navegador.
+     */
+    function buildSimpleZipBlob(entries) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name);
+        const dataBytes = entry.bytes;
+        const crc = computeCrc32(dataBytes);
+        const size = dataBytes.length;
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x0021, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x0021, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      }
+
+      const centralSize = centralParts.reduce((sum, p) => sum + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+    }
+
+    async function downloadPwaZipBundle() {
+      try {
+        const encoder = new TextEncoder();
+        const [icon192Blob, icon512Blob] = await Promise.all([
+          createAppIconPngBlob(192),
+          createAppIconPngBlob(512)
+        ]);
+        const [icon192Buf, icon512Buf] = await Promise.all([
+          icon192Blob.arrayBuffer(),
+          icon512Blob.arrayBuffer()
+        ]);
+
+        const zipBlob = buildSimpleZipBlob([
+          { name: 'manifest.json', bytes: encoder.encode(getManifestJsonString()) },
+          { name: 'sw.js', bytes: encoder.encode(getServiceWorkerJsString()) },
+          { name: 'icon-192.png', bytes: new Uint8Array(icon192Buf) },
+          { name: 'icon-512.png', bytes: new Uint8Array(icon512Buf) }
+        ]);
+
+        triggerFileDownload(zipBlob, 'pwa-arquivos-github.zip');
+        showToast('Pacote .ZIP baixado! Extraia os 4 arquivos e suba com o index.html no GitHub.');
+      } catch (err) {
+        showToast('Erro ao gerar ZIP. Use os 4 botões individuais abaixo.');
+      }
+    }
+
+    function downloadManifestJson() {
+      const blob = new Blob([getManifestJsonString()], { type: 'application/manifest+json' });
+      triggerFileDownload(blob, 'manifest.json');
+      showToast('manifest.json baixado! Suba na raiz do GitHub.');
+    }
+
+    function downloadServiceWorkerJs() {
+      const blob = new Blob([getServiceWorkerJsString()], { type: 'application/javascript' });
+      triggerFileDownload(blob, 'sw.js');
+      showToast('sw.js baixado! Suba na raiz do GitHub.');
+    }
+
+    async function downloadAppIconPng(size) {
+      try {
+        const blob = await createAppIconPngBlob(size);
+        triggerFileDownload(blob, `icon-${size}.png`);
+        showToast(`icon-${size}.png baixado! Suba na raiz do GitHub.`);
+      } catch (e) {
+        showToast('Não foi possível gerar o ícone PNG.');
+      }
+    }
+
+    async function checkPwaReadiness() {
+      const badge = document.getElementById('pwaStatusBadge');
+      const msg = document.getElementById('pwaStatusMsg');
+      if (!badge || !msg) return;
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        badge.textContent = 'Instalado';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        msg.textContent = 'O Estudos 2027 já está instalado como aplicativo nativo no seu celular!';
+        return;
+      }
+
+      if (!/^https?:$/i.test(window.location.protocol)) {
+        badge.textContent = 'Prévia';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        return;
+      }
+
+      try {
+        const [mRes, iRes] = await Promise.all([
+          fetch('./manifest.json', { cache: 'no-store' }),
+          fetch('./icon-192.png', { cache: 'no-store' })
+        ]);
+        const hasSw = 'serviceWorker' in navigator && Boolean(await navigator.serviceWorker.getRegistration());
+
+        if (mRes.ok && iRes.ok && hasSw) {
+          badge.textContent = 'Pronto p/ Chrome';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          msg.textContent = 'Todos os arquivos PWA estão ativos! O próprio Google Chrome já oferece a opção nativa "Instalar aplicativo" no menu (⋮) e na barra de endereço.';
+        } else {
+          badge.textContent = 'Faltam arquivos';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        }
+      } catch (e) {
+        badge.textContent = 'Faltam arquivos';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      }
+    }
+
+    async function registerNativeServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      const isHttpsOrLocal = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+      if (!isHttpsOrLocal) return;
+
+      try {
+        await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      } catch (e) {
+        // sw.js ainda não foi enviado ao repositório — ignora sem quebrar o app
+      }
+    }
+
+    function renderAllViews() {
+      initMonthDropdown();
+      updateTimerModeUI();
+      renderTimerDisplay();
+      setCycleSubTab(appState.cycleSubTab || 'fase1');
+      renderPlannerView();
+      renderTopicsView();
+      renderSimuladosView();
+      switchTab(appState.activeTab || 'ciclo');
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO DO APLICATIVO
+    // =========================================================================
+    async function initApp() {
+      loadFromLocalDevice();
+      renderAllViews();
+      registerNativeServiceWorker();
+
+      supabaseConfig = loadSupabaseConfig();
+      fillSupabaseInputs();
+
+      if (supabaseConfig) {
+        bindSupabaseLifecycleListeners();
+        setSyncStatus('saving', 'Sincronizando');
+        await pullFromSupabase(false);
+      } else if (isLocalStorageAvailable()) {
+        setSyncStatus('local', 'No celular');
+      } else {
+        setSyncStatus('session', 'Temporário');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
